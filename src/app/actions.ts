@@ -1,0 +1,146 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { createServerSupabase } from '@/lib/supabase/server';
+import { createAdminSupabase } from '@/lib/supabase/admin';
+import { siteOrigin } from '@/lib/supabase/env';
+import { amountSchema, contentPayloadSchema, emailSchema, field, idSchema, jsonField, kindSchema, optionalId, passwordSchema, settingsSchema, versionSchema, visibilitySchema } from '@/lib/validation';
+import type { ActionResult, Member } from '@/lib/types';
+
+function message(error: unknown): string {
+  if (error instanceof z.ZodError) return error.issues.map(issue => `${issue.path.join('.') || 'Data'}: ${issue.message}`).join(' ');
+  return error instanceof Error ? error.message : 'Operasi gagal. Silakan coba lagi.';
+}
+async function run(task: () => Promise<Partial<ActionResult> | void>): Promise<ActionResult> {
+  try {
+    const extra = await task();
+    revalidatePath('/', 'layout');
+    return {ok:true,message:'Perubahan berhasil disimpan.',...extra};
+  } catch (error) { return {ok:false,message:message(error)}; }
+}
+async function activeClient(owner = false) {
+  const client = await createServerSupabase();
+  const {data:{user},error} = await client.auth.getUser();
+  if (error || !user) throw new Error(error?.message || 'Silakan masuk terlebih dahulu.');
+  const profile = await client.from('profiles').select('id,display_name,role,active').eq('id',user.id).eq('active',true).maybeSingle();
+  if (profile.error) throw new Error(profile.error.message);
+  const member = profile.data as Member | null;
+  if (!member || owner && member.role !== 'owner') throw new Error(owner ? 'Izin pemilik diperlukan.' : 'Akun anggota tidak aktif atau belum terdaftar.');
+  return {client,member,user};
+}
+async function rpc(name: string, values: Record<string, unknown>, owner = false) {
+  const {client} = await activeClient(owner);
+  const {data,error} = await client.rpc(name,values);
+  if (error) throw new Error(error.message);
+  return data;
+}
+export async function signInAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const email = emailSchema.parse(field(form,'email'));
+    const password = z.string().min(1).max(128).parse(field(form,'password'));
+    const client = await createServerSupabase();
+    const {data,error} = await client.auth.signInWithPassword({email,password});
+    if (error) throw new Error(error.message);
+    const profile = await client.from('profiles').select('id').eq('id',data.user.id).eq('active',true).maybeSingle();
+    if (profile.error || !profile.data) {
+      await client.auth.signOut();
+      throw new Error(profile.error?.message || 'Akun anggota tidak aktif atau belum terdaftar. Hubungi pemilik.');
+    }
+    return {message:'Berhasil masuk.'};
+  });
+}
+export async function signOutAction(): Promise<ActionResult> {
+  try {
+    const client = await createServerSupabase();
+    const {error} = await client.auth.signOut();
+    if (error) return {ok:false,message:error.message};
+  } catch (error) { return {ok:false,message:message(error)}; }
+  revalidatePath('/','layout');
+  redirect('/masuk');
+}
+export async function saveContentAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const id = optionalId(form);
+    const version = form.get('version');
+    const result = await rpc('save_content',{
+      p_id:id,p_kind:kindSchema.parse(field(form,'kind')),p_payload:contentPayloadSchema.parse(jsonField(form,'payload')),
+      p_version:version === null || version === '' ? null : versionSchema.parse(version),
+    });
+    return {id: String(result),message:'Draf berhasil disimpan.'};
+  });
+}
+export async function submitContentAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('submit_content',{p_id:idSchema.parse(field(form,'id')),p_version:versionSchema.parse(field(form,'version'))}); return {message:'Draf diajukan kepada pemilik.'}; });
+}
+export async function publishContentAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('publish_content',{p_id:idSchema.parse(field(form,'id')),p_version:versionSchema.parse(field(form,'version')),p_visibility:visibilitySchema.parse(field(form,'visibility'))},true); return {message:'Snapshot konten berhasil diterbitkan.'}; });
+}
+export async function archiveContentAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('archive_content',{p_id:idSchema.parse(field(form,'id')),p_version:versionSchema.parse(field(form,'version'))},true); return {message:'Konten diarsipkan dan publikasinya ditarik.'}; });
+}
+export async function unpublishContentAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('unpublish_content',{p_id:idSchema.parse(field(form,'id'))},true); return {message:'Publikasi ditarik.'}; });
+}
+export async function saveBudgetAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const id = await rpc('save_budget',{p_id:optionalId(form),p_title:z.string().trim().min(1).max(160).parse(field(form,'title')),p_program_id:optionalId(form,'program_id'),p_amount:amountSchema.parse(field(form,'amount')),p_note:z.string().max(2000).parse(field(form,'note')),p_visibility:visibilitySchema.parse(field(form,'visibility'))},true);
+    return {id:String(id)};
+  });
+}
+export async function deleteBudgetAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('delete_budget',{p_id:idSchema.parse(field(form,'id'))},true); return {message:'Alokasi anggaran dihapus.'}; });
+}
+export async function saveSettingsAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('save_settings',{p_payload:settingsSchema.parse(jsonField(form,'payload'))},true); });
+}
+export async function updateMemberAction(form: FormData): Promise<ActionResult> {
+  return run(async () => { await rpc('update_member',{p_id:idSchema.parse(field(form,'id')),p_display_name:z.string().trim().min(1).max(120).parse(field(form,'display_name')),p_active:z.enum(['true','false']).parse(field(form,'active'))==='true'},true); });
+}
+export async function generateMemberLinkAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    await activeClient(true);
+    const type = z.enum(['invite','recovery']).parse(field(form,'type'));
+    const email = emailSchema.parse(field(form,'email'));
+    const displayName = type==='invite' ? z.string().trim().min(1).max(120).parse(field(form,'display_name')) : '';
+    const origin = siteOrigin();
+    const admin = createAdminSupabase();
+    const {data,error} = await admin.auth.admin.generateLink({type,email,options:{redirectTo:`${origin}/auth/activate`}});
+    if (error) throw new Error(error.message);
+    if (!data.user || !data.properties?.hashed_token) throw new Error('Supabase tidak menghasilkan token aktivasi.');
+    if (type==='invite') {
+      const inserted = await admin.from('profiles').insert({id:data.user.id,display_name:displayName,role:'member',active:true});
+      if (inserted.error) throw new Error(`Akun autentikasi tersedia tetapi profil belum dibuat: ${inserted.error.message}. Periksa akun melalui Supabase sebelum mencoba kembali.`);
+    } else {
+      const profile = await admin.from('profiles').select('id,active').eq('id',data.user.id).maybeSingle();
+      if (profile.error) throw new Error(profile.error.message);
+      if (!profile.data?.active) throw new Error('Pemulihan hanya untuk akun anggota aktif yang terdaftar.');
+    }
+    const url = new URL('/auth/activate',origin);
+    url.searchParams.set('token_hash',data.properties.hashed_token);
+    url.searchParams.set('type',type);
+    return {url:url.toString(),message:'Tautan dibuat. Salin dan berikan secara pribadi; email tidak dikirim.'};
+  });
+}
+export async function verifyActivationAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const type = z.enum(['invite','recovery']).parse(field(form,'type'));
+    const token_hash = z.string().regex(/^[A-Za-z0-9_-]{20,512}$/).parse(field(form,'token_hash'));
+    const client = await createServerSupabase();
+    const {error} = await client.auth.verifyOtp({type,token_hash});
+    if (error) throw new Error(error.message);
+    try { await activeClient(); } catch(error) { await client.auth.signOut(); throw error; }
+    return {message:'Tautan terverifikasi. Silakan buat password.'};
+  });
+}
+export async function updatePasswordAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const password = passwordSchema.parse(field(form,'password'));
+    if (password !== field(form,'confirmation')) throw new Error('Konfirmasi password tidak sama.');
+    const {client} = await activeClient();
+    const {error} = await client.auth.updateUser({password});
+    if (error) throw new Error(error.message);
+    return {message:'Password berhasil diperbarui.'};
+  });
+}

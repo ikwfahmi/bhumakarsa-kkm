@@ -1,0 +1,21 @@
+import { createClient } from '@supabase/supabase-js';
+// Server/operator only. generateLink never sends an email.
+const {NEXT_PUBLIC_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, NEXT_PUBLIC_SITE_URL: originValue, OWNER_EMAIL: email, OWNER_NAME: name} = process.env;
+if (!url || !key || !originValue || !email || !name) throw new Error('Isi NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY, NEXT_PUBLIC_SITE_URL, OWNER_EMAIL, OWNER_NAME di .env.local.');
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.trim().length < 1 || name.length > 120) throw new Error('Email/nama pemilik tidak valid.');
+const origin = new URL(originValue);
+if (origin.username || origin.password || origin.pathname!=='/' || origin.search || origin.hash || !(origin.protocol==='https:' || origin.protocol==='http:' && origin.hostname==='localhost')) throw new Error('NEXT_PUBLIC_SITE_URL harus origin HTTPS (localhost boleh HTTP).');
+const client = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+const owners = await client.from('profiles').select('id').eq('role','owner');
+if (owners.error) throw new Error(`Jalankan migrasi terlebih dahulu: ${owners.error.message}`);
+if (owners.data.length) throw new Error('Pemilik sudah ada. Gunakan pemulihan dari dashboard/Supabase; bootstrap tidak mengganti pemilik.');
+const {data,error} = await client.auth.admin.generateLink({type:'invite',email,options:{redirectTo:`${origin.origin}/auth/activate`}});
+if (error) throw error;
+if (!data.user || !data.properties?.hashed_token) throw new Error('Token undangan tidak tersedia.');
+const profile = await client.from('profiles').insert({id:data.user.id,display_name:name.trim(),role:'owner',active:true});
+if (profile.error) throw new Error(`Akun auth dibuat tetapi profil gagal: ${profile.error.message}. Periksa Auth dan profiles sebelum menjalankan ulang.`);
+const link = new URL('/auth/activate',origin.origin);
+link.searchParams.set('token_hash',data.properties.hashed_token);
+link.searchParams.set('type','invite');
+console.log('Pemilik dibuat. Simpan tautan rahasia ini dan buka untuk membuat password. Email tidak dikirim.');
+console.log(link.toString());
