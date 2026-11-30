@@ -82,6 +82,25 @@ test("saved dark theme reaches sign-in and dashboard surfaces", async ({ page })
   await expect.poll(() => page.locator(".dash-big-icon").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgb(228, 234, 216)");
 });
 
+test("dark sign-in keeps button text readable and the auth logo circular", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
+  await page.goto("/masuk");
+
+  await expect(page.locator(".auth-shell .dash-button")).toHaveCSS("color", "rgb(31, 48, 38)");
+  const logo = page.locator(".auth-shell > .dash-brand .logo-crop");
+  await expect(logo).toHaveCount(1);
+  const dimensions = await logo.evaluate((element) => {
+    const image = element.querySelector("img");
+    const frame = element.getBoundingClientRect();
+    const imageRect = image?.getBoundingClientRect();
+    return { frameWidth: frame.width, frameHeight: frame.height, imageWidth: imageRect?.width ?? 0 };
+  });
+  expect(dimensions.frameWidth).toBeGreaterThan(0);
+  expect(dimensions.frameWidth).toBeCloseTo(dimensions.frameHeight, 4);
+  expect(dimensions.imageWidth).toBeGreaterThan(dimensions.frameWidth);
+});
+
 test("sign-in background stays quiet and story media reserves its frame", async ({ page }) => {
   await page.goto("/masuk");
   const background = await page.locator(".auth-shell").evaluate((element) => getComputedStyle(element).backgroundImage);
