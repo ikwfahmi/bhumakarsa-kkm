@@ -32,7 +32,7 @@ export function Navigation() {
     try { localStorage.setItem("bhumakarsa-theme", next); } catch {}
     window.dispatchEvent(new Event(themeEvent));
   }
-  return <header className="site-header"><div className="header-inner">
+  return <header className="site-header"><div className="reading-progress" aria-hidden="true" /><div className="header-inner">
     <Link href="/" className="brand"><Logo /><span>BHUMAKARSA<small>KKM 10 · UIN MALANG</small></span></Link>
     <nav id="main-nav" aria-label="Navigasi utama" className={`main-nav ${open ? "is-open" : ""}`}>
       {links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}

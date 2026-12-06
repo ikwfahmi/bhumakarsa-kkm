@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowDownRight, BookOpen, Earth, HeartHandshake, Leaf, MoveUpRight, Sprout } from "lucide-react";
+import { ArrowDown, ArrowDownRight, BookOpen, Earth, HeartHandshake, Sprout } from "lucide-react";
 import { getPublicContent, getSiteSettings } from "@/lib/data";
 import { ContentCard, EmptyState, SectionHeading } from "@/components/content";
-import { Logo } from "@/components/logo";
+import { HeroVisual } from "@/components/hero-visual";
 
 function contactLink(settings: Awaited<ReturnType<typeof getSiteSettings>>) {
   const phone = settings.whatsapp.replace(/\D/g, "");
@@ -29,17 +29,12 @@ export default async function Home() {
           <Link href="/tentang" className="button button-secondary">Tentang BHUMAKARSA</Link>
         </div>
         <div className="hero-footnote"><span className="small-sprout" aria-hidden="true"><Sprout size={22} /></span><span>Pengabdian dimulai dari kepedulian.<br /><strong>Bergerak bersama masyarakat.</strong></span><ArrowDownRight size={28} strokeWidth={1.2} aria-hidden="true" /></div>
+        <a className="hero-scroll-link" href="#kenali-kami"><ArrowDown size={16} aria-hidden="true" /><span>Kenali lebih dekat</span></a>
       </div>
-      <div className="hero-visual" aria-hidden="true">
-        <div className="hero-note"><span>CATATAN PENGABDIAN</span><div className="hero-logo-wrap"><span className="logo-orbit orbit-one" /><span className="logo-orbit orbit-two" /><Logo className="hero-logo" /></div><div className="note-bottom"><span>BHUMAKARSA<strong>UIN MALANG</strong></span><MoveUpRight size={34} strokeWidth={1.4} /></div></div>
-        <span className="hero-sticker sticker-top"><Leaf size={18} />KEPEDULIAN PADA BUMI</span>
-        <span className="hero-sticker sticker-bottom">PENGABDIAN<br /><strong>UNTUK MASYARAKAT</strong><HeartHandshake size={29} /></span>
-        <span className="spark spark-top">✳</span>
-        <span className="spark spark-bottom">✦</span>
-      </div>
+      <HeroVisual />
     </section>
 
-    <section className="section container about-preview">
+    <section id="kenali-kami" className="section container about-preview">
       <div className="about-label"><span className="eyebrow">NAMA DAN MAKNA</span><span className="handwritten">BHUMAKARSA</span><ArrowDownRight className="about-arrow" size={44} strokeWidth={1} aria-hidden="true" /></div>
       <div className="about-preview-copy">
         <h2>Pengabdian bermula<br />dari kepedulian.</h2>
