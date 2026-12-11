@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/data";
 import { isSupabaseConfigured } from "@/lib/supabase/env";

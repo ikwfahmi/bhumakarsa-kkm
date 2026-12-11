@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Private media uses browser credentials and must bypass the public image optimizer. */
 
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { useState } from "react";
 import { BookOpen, CircleDollarSign, FileText, LayoutDashboard, Plus, Settings, Users, ArrowRight, Search, Leaf, CalendarDays, Image as ImageIcon, UserRound, FolderOpen } from "lucide-react";
 import { CONTENT_KINDS, KIND_LABELS, type DashboardData } from "@/lib/types";

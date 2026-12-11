@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Draft images need browser credentials and must bypass the public image optimizer. */
 
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, FileUp, ImagePlus, Save, Send, Trash2 } from "lucide-react";

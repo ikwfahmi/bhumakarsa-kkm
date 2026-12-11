@@ -25,5 +25,6 @@ Situs pengabdian KKM 10 UIN Malang, untuk anggota kelompok dan masyarakat yang i
 | Bhuma Run memakai Canvas setelah diklik | Memberi selingan bermain yang sesuai motif benih, tanpa akun atau layanan tambahan. Jeda, rekor pribadi, fallback, dan keyboard tersedia. |
 | Mode jelajah opt-in di poster hero | Tiga titik Bumi, Gerak, dan Negeri menjelaskan arah pengabdian tanpa menambah visual gunung. Panel memakai orbit logo sebagai motif kelompok; gerak pointer berhenti jika animasi dimatikan. |
 | Footer tiga kolom mulai 700 px, dengan kontak menyesuaikan ruang | Identitas kelompok dan dua kelompok navigasi tetap sejajar seperti referensi pemilik; kontak memakai baris tersendiri sampai layar cukup lebar agar alamat email tetap terbaca. |
+| Status navigasi singkat dan loading halaman tanpa animasi berulang | Sentuhan mendapat respons saat jaringan masih menunggu; status berada di luar menu agar tetap terlihat setelah menu ponsel ditutup. |
 
 Konten anggota, lokasi, kegiatan, capaian, dan anggaran hanya tampil setelah diisi serta disetujui. Teks kosong tidak diganti dengan contoh yang seolah-olah nyata.

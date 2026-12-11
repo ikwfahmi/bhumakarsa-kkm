@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { ArrowDown, ArrowDownRight, BookOpen, Earth, HeartHandshake, Sprout } from "lucide-react";
 import { getPublicContent, getSiteSettings } from "@/lib/data";
 import { ContentCard, EmptyState, SectionHeading } from "@/components/content";

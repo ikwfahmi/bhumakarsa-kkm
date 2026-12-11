@@ -30,6 +30,10 @@ Jangan commit `.env.local` atau menaruh `SUPABASE_SECRET_KEY` pada variabel bera
 
 Sebelum menjalankan versi yang mendukung TikTok, terapkan `supabase/migrations/202612060001_location_socials.sql`. Migrasi menambahkan dukungan validasi TikTok tanpa mengubah izin pemilik. Lokasi Gubugklakah serta email, Instagram, dan TikTok resmi hanya diisi jika kolom sebelumnya kosong; data yang sudah dikelola pemilik dipertahankan. Klien lama tetap dapat menyimpan 12 kolom tanpa menghapus TikTok.
 
+Migrasi tersebut diterapkan ke proyek produksi pada 11 Desember 2026 setelah pemeriksaan dry run. Email, Instagram, dan TikTok resmi sudah diverifikasi muncul di footer online.
+
+`vercel.json` menetapkan satu region fungsi, `sin1` (Singapura), agar dekat dengan database Supabase produksi di `ap-southeast-1`. Konfigurasi ini mengikuti batas satu region paket Hobby. Lihat [region Vercel Functions](https://vercel.com/docs/functions/configuring-functions/region). Setelah deployment, periksa bagian Builds pada `vercel inspect` untuk memastikan fungsi memakai `sin1`.
+
 Nama dan prodi anggota ditampilkan dari `src/data/kkm-10.ts`, hasil ekstraksi kelompok KKM-10 di halaman 4 PDF penetapan. Data sumber hanya menyimpan nama dan prodi yang tampil; UID, NIM, dan jenis kelamin tidak disimpan. Tidak ada nomor HP, akun login baru, foto, atau jabatan hasil perkiraan. PDF lengkap tetap lokal dan diabaikan Git.
 
 Untuk membatalkan perubahan kontak/lokasi, pemilik dapat mengedit kolom terkait melalui dashboard; membiarkan fungsi database baru tetap terpasang aman untuk versi lama. Jangan menjalankan ulang migrasi identitas setelah pemilik sengaja mengosongkan kolom.

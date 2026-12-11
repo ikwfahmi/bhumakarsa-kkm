@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { Logo } from "@/components/logo";
 import "@/components/dashboard/dashboard.css";
 

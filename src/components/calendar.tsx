@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import { SiteLink as Link } from "./site-link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { calendarDays, displayDate } from "@/lib/presentation";
 import type { Publication } from "@/lib/types";

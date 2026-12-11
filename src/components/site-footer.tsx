@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteLink as Link } from "./site-link";
 import { Sprout } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
 import { Logo } from "./logo";

@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- Private media must bypass shared image optimization caches. */
-import Link from "next/link";
+import { SiteLink as Link } from "./site-link";
 import { CalendarDays, FileText, ImageIcon, Leaf, MapPin, Sprout, Users } from "lucide-react";
 import { KIND_LABELS, type ContentKind, type Publication } from "@/lib/types";
 import { displayDate, mediaUrl } from "@/lib/presentation";

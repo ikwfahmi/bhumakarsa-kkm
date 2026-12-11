@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { SiteLink as Link } from "@/components/site-link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole } from "lucide-react";
 import { signInAction, submitAccountRequestAction, updatePasswordAction, verifyActivationAction } from "@/app/actions";
