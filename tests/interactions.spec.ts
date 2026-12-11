@@ -36,6 +36,56 @@ test("hero responds to a mouse and becomes still with reduced motion", async ({ 
   await expect(note).toHaveCSS("transform", still);
 });
 
+test("the title follows a mouse and the motion control returns it to rest", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Pointer decoration must not capture touch scrolling.");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".public-experience")).toHaveAttribute("data-motion", "on");
+  const title = page.locator(".kinetic-title");
+  const earth = page.locator(".kinetic-earth");
+  const box = await title.boundingBox();
+  const rest = await earth.evaluate(element => getComputedStyle(element).transform);
+  await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height * .2);
+  await expect.poll(() => earth.evaluate(element => getComputedStyle(element).transform)).not.toBe(rest);
+
+  await page.getByRole("banner").getByRole("button", { name: "Jeda animasi" }).click();
+  await page.mouse.move(box!.x + box!.width * .2, box!.y + box!.height * .8);
+  await expect(earth).toHaveCSS("transform", "none");
+});
+
+test("story scrolling respects the device and the global motion control", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await expect(page.locator(".public-experience")).toHaveAttribute("data-motion", "on");
+  const stage = page.locator(".growth-story-stage");
+  const story = page.locator(".growth-story");
+  async function scrollThrough(progress: number) {
+    await story.evaluate((element, progress) => {
+      const bounds = element.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + bounds.top + bounds.height * progress - window.innerHeight / 2, behavior: "instant" });
+    }, progress);
+  }
+
+  if (isMobile) {
+    await page.getByRole("button", { name: /02.*Bergerak/ }).click();
+    for (const progress of [.1, .9]) {
+      await scrollThrough(progress);
+      await expect(stage).toHaveAttribute("data-chapter", "1");
+      expect(await stage.evaluate(element => new DOMMatrix(getComputedStyle(element).transform).isIdentity)).toBe(true);
+    }
+  } else {
+    for (const [chapter, progress] of [.1, .5, .9].entries()) {
+      await scrollThrough(progress);
+      await expect(stage).toHaveAttribute("data-chapter", String(chapter));
+    }
+    await page.getByRole("banner").getByRole("button", { name: "Jeda animasi" }).click();
+    await expect(stage).toHaveCSS("transform", "none");
+    await scrollThrough(.1);
+    await expect(stage).toHaveAttribute("data-chapter", "2");
+    await page.getByRole("banner").getByRole("button", { name: "Nyalakan animasi" }).click();
+    await expect(stage).toHaveAttribute("data-chapter", "0");
+  }
+});
+
 test("reading position follows scrolling and return to top restores keyboard focus", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

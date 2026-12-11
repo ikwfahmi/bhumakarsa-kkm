@@ -45,7 +45,7 @@ export function HeroExplorer({ onClose }: { onClose: () => void }) {
       <div className="explorer-copy"><span className="eyebrow">TIGA ARAH PENGABDIAN</span><h2 id="hero-explorer-title">Pilih satu titik<br /><em>untuk mulai.</em></h2><p>{point.text}</p><strong>{point.title}</strong></div>
       <div className="explorer-orbit-field" aria-label="Pilih arah pengabdian">
         <span className="explorer-ring ring-a" aria-hidden="true" /><span className="explorer-ring ring-b" aria-hidden="true" />
-        <div className="explorer-core"><Logo /><span>BHUMA</span></div>
+        <div className="explorer-core"><Logo sizes="143px" /><span>BHUMA</span></div>
         {points.map((item, index) => <button key={item.id} type="button" className={`explorer-point point-${index + 1}${active === index ? " is-active" : ""}`} aria-pressed={active === index} onClick={() => setActive(index)}><span aria-hidden="true">{index === 0 ? <Leaf size={17} /> : index === 1 ? <MoveUpRight size={17} /> : <Compass size={17} />}</span>{item.label}</button>)}
       </div>
     </div>

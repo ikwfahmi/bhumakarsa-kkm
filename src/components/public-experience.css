@@ -68,10 +68,9 @@
 }
 .public-experience[data-motion="on"] .sticker-bottom { translate: calc(var(--drift-x, 0px) * -.7) calc(var(--drift-y, 0px) * -.7); }
 .public-experience[data-motion="on"] .hero-visual { animation: hero-arrive .85s both; }
-.public-experience[data-motion="on"] .hero-negeri svg path {
-  stroke-dasharray: 520;
-  stroke-dashoffset: 520;
-  animation: underline-grow 1s .25s forwards;
+.public-experience[data-motion="on"] .hero-negeri svg {
+  transform-origin: left center;
+  animation: underline-grow 1s .25s both;
 }
 .public-experience[data-motion="on"] [data-reveal] {
   transition: opacity .6s ease, transform .6s cubic-bezier(.2, .65, .3, 1);
@@ -100,7 +99,7 @@ html:has(.public-experience[data-motion="off"]) { scroll-behavior: auto; }
   from { opacity: 0; transform: translateY(16px) rotate(2deg); }
   to { opacity: 1; transform: none; }
 }
-@keyframes underline-grow { to { stroke-dashoffset: 0; } }
+@keyframes underline-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 700px) {
   .experience-controls { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }

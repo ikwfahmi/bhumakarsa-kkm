@@ -12,6 +12,8 @@
 .kinetic-title .serif-word { letter-spacing: -.065em; }
 .kinetic-title .title-seed { display: none; font-family: var(--font-heading); font-size: .48em; font-style: normal; transform: rotate(-12deg); color: var(--gold); }
 .kinetic-title .kinetic-country { display: inline-flex; font-size: 1.15em; }
+.public-experience[data-motion="on"] .kinetic-earth { transform: translate(var(--title-x, 0px), var(--title-y, 0px)); transition: transform .25s ease-out; }
+.public-experience[data-motion="on"] .kinetic-country { transform: translateX(var(--title-y, 0px)); transition: transform .25s ease-out; }
 .interactive-hero .hero-copy > p:not(.hero-kicker) { max-width: 440px; margin-block: 25px 22px; }
 .interactive-hero .hero-buttons { gap: 12px; }
 .interactive-hero .hero-buttons .button { padding: 12px 17px; }
@@ -76,6 +78,7 @@
 .chapter-plus { transition: transform .25s; }
 .growth-story-sticky { position: sticky; top: 145px; margin-top: 15px; }
 .growth-story-stage { overflow: hidden; position: relative; border: 1.5px solid #1f3026; border-radius: 7px; background: #e6e8d8; color: #1f3026; box-shadow: 8px 9px 0 var(--army); }
+.public-experience[data-motion="on"] .growth-story-stage { transform: rotate(var(--story-rotation, 0deg)); }
 .story-stage-caption { display: flex; justify-content: space-between; border-bottom: 1px solid #1f302635; padding: 15px 20px; font-size: 10px; letter-spacing: .09em; font-weight: 650; }
 .growth-story-stage > .garden-landscape { display: block; width: 100%; margin-top: -3px; transition: filter .6s, transform .6s; transform-origin: center bottom; }
 .growth-story-stage[data-chapter="0"] > .garden-landscape { filter: saturate(.65); }

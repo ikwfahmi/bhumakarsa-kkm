@@ -32,7 +32,7 @@ export function HeroVisual() {
   }
 
   return <div className="hero-visual" onPointerMove={followPointer} onPointerLeave={resetPointer}>
-    <div className="hero-note" aria-hidden="true"><span>CATATAN PENGABDIAN</span><div className="hero-logo-wrap"><span className="logo-orbit orbit-one" /><span className="logo-orbit orbit-two" /><Logo className="hero-logo" /></div><div className="note-bottom"><span>BHUMAKARSA<strong>UIN MALANG</strong></span><MoveUpRight size={34} strokeWidth={1.4} /></div></div>
+    <div className="hero-note" aria-hidden="true"><span>CATATAN PENGABDIAN</span><div className="hero-logo-wrap"><span className="logo-orbit orbit-one" /><span className="logo-orbit orbit-two" /><Logo className="hero-logo" sizes="(max-width: 700px) 470px, (max-width: 960px) 457px, (max-width: 1180px) 521px, 584px" prominent /></div><div className="note-bottom"><span>BHUMAKARSA<strong>UIN MALANG</strong></span><MoveUpRight size={34} strokeWidth={1.4} /></div></div>
     <span className="hero-sticker sticker-top" aria-hidden="true"><Leaf size={18} />KEPEDULIAN PADA BUMI</span>
     <span className="hero-sticker sticker-bottom" aria-hidden="true">PENGABDIAN<br /><strong>UNTUK MASYARAKAT</strong><HeartHandshake size={29} /></span>
     <span className="spark spark-top" aria-hidden="true">✳</span>
