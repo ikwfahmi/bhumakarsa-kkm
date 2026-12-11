@@ -2,10 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { LogIn, Menu, Pause, Play, SunMoon, X } from "lucide-react";
+import { LayoutDashboard, LogIn, Menu, Pause, Play, SunMoon, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useMotionPreference } from "./use-motion-preference";
 import { useMotionSetting } from "./use-motion-setting";
+import type { Member } from "@/lib/types";
 const links = [["/", "Beranda"], ["/tentang", "Tentang"], ["/program", "Program"], ["/konsep", "Konsep"], ["/galeri", "Galeri"], ["/blog", "Blog"], ["/dokumen", "Dokumen"], ["/kontak", "Kontak"]];
 const themeEvent = "bhumakarsa-theme-change";
 function subscribeToTheme(listener: () => void) {
@@ -18,7 +19,7 @@ function subscribeToTheme(listener: () => void) {
 }
 function getThemeSnapshot() { return document.documentElement.dataset.theme === "dark"; }
 function getServerThemeSnapshot() { return false; }
-export function Navigation() {
+export function Navigation({ member }: { member: Member | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const dark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
@@ -44,6 +45,6 @@ export function Navigation() {
       <span className="motion-nav-control">{motionControl}</span>
       {links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
     </nav>
-    <div className="header-actions"><button className="icon-button" aria-label={dark ? "Gunakan tema terang" : "Gunakan tema gelap"} aria-pressed={dark} onClick={toggleTheme}><SunMoon size={18} aria-hidden="true" /></button>{motionControl}<Link className="login-link" href="/masuk"><LogIn size={18} aria-hidden="true" /><span>Ruang anggota</span></Link><button className="icon-button menu-toggle" aria-label={open ? "Tutup navigasi" : "Buka navigasi"} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
+    <div className="header-actions"><button className="icon-button" aria-label={dark ? "Gunakan tema terang" : "Gunakan tema gelap"} aria-pressed={dark} onClick={toggleTheme}><SunMoon size={18} aria-hidden="true" /></button>{motionControl}<Link className="login-link" href={member ? "/dashboard" : "/masuk"}>{member ? <LayoutDashboard size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}<span>{member ? "Ruang kerja" : "Ruang anggota"}</span></Link><button className="icon-button menu-toggle" aria-label={open ? "Tutup navigasi" : "Buka navigasi"} aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button></div>
   </div></header>;
 }

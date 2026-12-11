@@ -153,6 +153,7 @@ test("mobile member link keeps a visible sign-in icon and a 44px target", async 
   test.skip(!isMobile);
   await page.goto("/");
   const login = page.getByRole("banner").getByRole("link", { name: "Ruang anggota" });
+  await expect(login).toHaveAttribute("href", "/masuk");
   await expect(login.locator("svg")).toBeVisible();
   const { width, height } = await login.boundingBox() ?? { width: 0, height: 0 };
   expect(width).toBeGreaterThanOrEqual(44);
