@@ -5,8 +5,8 @@ Situs dapat ditinjau tanpa Supabase. Koneksi Supabase dibutuhkan untuk login, da
 ## 1. Siapkan Supabase
 
 1. Buat proyek Supabase dan simpan kata sandi database di pengelola kata sandi.
-2. Buka **SQL Editor**, jalankan seluruh isi [`supabase/migrations/202611270001_initial.sql`](../supabase/migrations/202611270001_initial.sql) satu kali. Migrasi membuat tabel, kebijakan RLS, fungsi moderasi, dan bucket media privat.
-3. Di pengaturan Auth, aktifkan penyedia email/password dan matikan pendaftaran pengguna baru. Akun dibuat oleh pemilik melalui dashboard; jangan membuka pendaftaran publik.
+2. Jalankan migrasi dalam urutan nama. Jika memakai Supabase CLI, gunakan `supabase db push --remote`; jika memakai SQL Editor, jalankan tiap file satu kali. Migrasi awal membuat tabel, kebijakan RLS, fungsi moderasi, dan bucket media privat. Pada instalasi yang sudah ada, jalankan migrasi yang belum tercatat saja.
+3. Di pengaturan Auth, aktifkan penyedia email/password dan matikan pendaftaran pengguna baru. Form pendaftaran situs hanya membuat permintaan tertunda di database; akun Auth dan profil aktif baru dibuat setelah pemilik menyetujui dan menghasilkan tautan aktivasi.
 4. Di **URL Configuration**, set **Site URL** ke alamat produksi, misalnya `https://nama-proyek.vercel.app`. Tambahkan alamat persis berikut ke daftar redirect yang diizinkan:
    - `http://localhost:3000/auth/activate` untuk pengembangan lokal.
    - `https://nama-proyek.vercel.app/auth/activate` untuk produksi.
@@ -25,6 +25,20 @@ OWNER_NAME=Nama Pemilik
 ```
 
 Jangan commit `.env.local` atau menaruh `SUPABASE_SECRET_KEY` pada variabel berawalan `NEXT_PUBLIC_`. Jalankan `npm install` lalu `npm run dev` untuk pengembangan lokal.
+
+### Pembaruan identitas dan kontak, 6 Desember 2026
+
+Sebelum menjalankan versi yang mendukung TikTok, terapkan `supabase/migrations/202612060001_location_socials.sql`. Migrasi menambahkan dukungan validasi TikTok tanpa mengubah izin pemilik. Lokasi Gubugklakah serta email, Instagram, dan TikTok resmi hanya diisi jika kolom sebelumnya kosong; data yang sudah dikelola pemilik dipertahankan. Klien lama tetap dapat menyimpan 12 kolom tanpa menghapus TikTok.
+
+Nama dan prodi anggota ditampilkan dari `src/data/kkm-10.ts`, hasil ekstraksi kelompok KKM-10 di halaman 4 PDF penetapan. Data sumber hanya menyimpan nama dan prodi yang tampil; UID, NIM, dan jenis kelamin tidak disimpan. Tidak ada nomor HP, akun login baru, foto, atau jabatan hasil perkiraan. PDF lengkap tetap lokal dan diabaikan Git.
+
+Untuk membatalkan perubahan kontak/lokasi, pemilik dapat mengedit kolom terkait melalui dashboard; membiarkan fungsi database baru tetap terpasang aman untuk versi lama. Jangan menjalankan ulang migrasi identitas setelah pemilik sengaja mengosongkan kolom.
+
+### Permintaan akun mandiri
+
+`/buat-akun` menerima nama dan email, menaruh permintaan pada antrean privat pemilik, dan memberi jawaban umum agar email akun yang sudah ada tidak dapat ditebak. Form tidak membuat sesi Auth. Pemilik menyetujui permintaan dari **Dashboard → Anggota**, lalu membagikan tautan aktivasi satu kali hanya kepada pendaftar. Tautan tidak dikirim melalui email otomatis. Permintaan yang ditolak dihapus dari database; pendaftaran dibatasi per sumber dan antrean memiliki batas maksimum.
+
+Fitur ini memerlukan `SUPABASE_SECRET_KEY` di runtime server untuk menyimpan permintaan melalui RPC terbatas dan membuat tautan aktivasi. Jangan memasukkan secret key ke browser atau membuka pendaftaran Auth langsung. Terapkan `202612110001_account_requests.sql` sebelum deployment versi ini.
 
 ## 2. Buat akun pemilik pertama
 

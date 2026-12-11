@@ -2,7 +2,7 @@
 
 Situs pengabdian KKM 10 UIN Malang, untuk anggota kelompok dan masyarakat yang ingin mengenal kegiatannya. Bahasa visual mengikuti arahan pemilik: Playful Neo-Brutalism yang hangat, logo BHUMAKARSA, dan warna army, krem, serta emas.
 
-**Dial:** ENERGY 2 / RHYTHM 2 / MOTION 2.
+**Dial pengalaman publik terbaru:** ENERGY 3 / RHYTHM 3 / MOTION 3. Pembaruan 11 Desember 2026 mengikuti permintaan teks bergerak, interaksi, dan game dengan laptop sebagai prioritas. Detail serta bukti ada di `docs/interactive-experience-2026-12-11.md`.
 
 | Keputusan | Alasan |
 | --- | --- |
@@ -14,9 +14,15 @@ Situs pengabdian KKM 10 UIN Malang, untuk anggota kelompok dan masyarakat yang i
 | Kartu logo mengikuti pointer, dengan kedalaman kecil pada stiker | Membuat kolase identitas kelompok terasa dapat disentuh, mengikuti arah interaksi referensi Serpantinum. |
 | Bagian halaman muncul sekali saat mendekati layar | Membantu pengunjung mengikuti urutan profil, program, dan cerita tanpa gerak berulang saat membaca. |
 | Indikator baca di bawah navigasi dan kembali ke atas | Membantu orientasi saat menjelajahi halaman panjang tanpa mengubah susunan navigasi. |
-| Animasi singkat mengikuti preferensi gerak rendah perangkat | Menjaga kenyamanan tanpa tombol animasi tambahan sesuai permintaan pengguna; konten tetap terbaca tanpa JavaScript dan pada perangkat sentuh. |
+| Kontrol animasi tersimpan mengikuti preferensi perangkat | Pengunjung dapat menjeda atau menyalakan gerak dari navigasi. Pengaturan reduced motion perangkat selalu dihormati dan menonaktifkan gerak. |
 | Latar halaman masuk tetap krem polos | Menjaga fokus pada form akses; tekstur titik tidak berasal dari identitas visual kelompok. |
 | Tema tersimpan berlaku di ruang anggota | Menghindari perubahan suasana saat pemilik berpindah dari situs publik ke halaman masuk dan dashboard. |
 | Foto memakai ruang rasio yang sudah disediakan | Mencegah isi halaman bergeser saat foto kegiatan selesai dimuat di ponsel. |
+| Kartu poster BHUMAKARSA, logo berorbit, dan stiker | Menempatkan identitas kelompok sebagai fokus hero. Lanskap kebun hanya muncul pada cerita saat scroll. |
+| Tipografi slogan mengikuti pointer dengan spring | Menonjolkan makna nama dan memberi respons sentuhan visual; gerak berhenti saat pointer diam atau reduced motion aktif. |
+| Pita identitas berjalan dengan kontrol jeda | Membawa ritme dari pembuka menuju profil, dengan teks identitas yang benar dan kontrol gerak. |
+| Cerita Berakar, Bergerak, Bertumbuh | Menjelaskan nilai pengabdian melalui pilihan kata dan perpindahan ilustrasi saat scroll, tanpa mengarang kegiatan. |
+| Bhuma Run memakai Canvas setelah diklik | Memberi selingan bermain yang sesuai motif benih, tanpa akun atau layanan tambahan. Jeda, rekor pribadi, fallback, dan keyboard tersedia. |
+| Mode jelajah opt-in di poster hero | Tiga titik Bumi, Gerak, dan Negeri menjelaskan arah pengabdian tanpa menambah visual gunung. Panel memakai orbit logo sebagai motif kelompok; gerak pointer berhenti jika animasi dimatikan. |
 
 Konten anggota, lokasi, kegiatan, capaian, dan anggaran hanya tampil setelah diisi serta disetujui. Teks kosong tidak diganti dengan contoh yang seolah-olah nyata.

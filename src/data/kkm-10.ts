@@ -1,0 +1,28 @@
+export const KKM_PLACEMENT = {
+  source: {
+    filename: "Penetapan-Baru-KKM-Reguler-2027-Periode-1-2.pdf",
+    page: 4,
+  },
+  group: "KKM-10",
+  year: 2027,
+  site: "Gubugklakah",
+  village: "Gubugklakah",
+  district: "Poncokusumo",
+  proposedSupervisor: "Wahyu Indah Mala Rohmana",
+  members: [
+    { name: "AISYAH DINDA ZAFIRA", department: "AKUNTANSI" },
+    { name: "ALAYYA SASKARA", department: "TEKNIK ARSITEKTUR" },
+    { name: "AQMAL RIFA'I", department: "MATEMATIKA" },
+    { name: "AZZAHAQILAH", department: "PERPUSTAKAAN DAN SAINS INFORMASI" },
+    { name: "BIKI NAILA NAFA'ANA", department: "BAHASA DAN SASTRA ARAB" },
+    { name: "DELIA ANGGUN SASMITA", department: "HUKUM TATA NEGARA" },
+    { name: "DEVI RAHMA ZASKIA", department: "HUKUM KELUARGA ISLAM (AHWAL SYAKHSHIYYAH)" },
+    { name: "FAHREZI AHMADA", department: "PERBANKAN SYARI'AH" },
+    { name: "KAMILA NUR SAIDAH", department: "MANAJEMEN" },
+    { name: "M. IKHWAN FAHMI", department: "TEKNIK INFORMATIKA" },
+    { name: "MOHAMMAD BAIQUNI", department: "ILMU AL-QUR'AN DAN TAFSIR" },
+    { name: "Muhammad Zuhri Achsani", department: "MANAJEMEN" },
+    { name: "SHABRINA OKITA DEWI", department: "SASTRA INGGRIS" },
+    { name: "WIDYA AULIA RAMADHANI", department: "HUKUM EKONOMI SYARIAH (MU'AMALAH)" },
+  ],
+} as const;

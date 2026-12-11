@@ -29,21 +29,34 @@ test("calendar navigation works and empty listings avoid a dead search control",
   await expect(page.getByRole("searchbox")).toHaveCount(0);
 });
 
-test("unknown content is a real 404 and contact never invents personal details", async ({ page }) => {
+test("unknown content is a real 404 and contact shows only confirmed channels", async ({ page }) => {
   const response = await page.goto("/blog/00000000-0000-0000-0000-000000000000");
   expect(response?.status()).toBe(404);
   await page.goto("/kontak");
-  await expect(page.getByRole("heading", { name: "Belum ada kanal kontak resmi." })).toBeVisible();
-  expect(await page.locator('a[href^="mailto:"], a[href^="https://wa.me/"]').count()).toBe(0);
+  await expect(page.getByRole("link", { name: "Instagram Buka Instagram" })).toHaveAttribute("href", "https://www.instagram.com/kkm_bhumakarsa/");
+  await expect(page.getByRole("link", { name: "TikTok Buka TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@kkm.bhumakarsa");
+  await expect(page.getByRole("main").getByRole("link", { name: "Email kkmbhumakarsa@gmail.com" })).toHaveAttribute("href", "mailto:kkmbhumakarsa@gmail.com");
+  expect(await page.locator('a[href^="https://wa.me/"]').count()).toBe(0);
 });
 
-test("empty contact details do not promise an unavailable conversation", async ({ page }) => {
+test("home contact action uses the official group email", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Mulai percakapan" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Kirim email", exact: true })).toHaveAttribute("href", "mailto:kkmbhumakarsa@gmail.com");
+});
+
+test("group profile shows the confirmed service location", async ({ page }) => {
+  await page.goto("/tentang");
+  await expect(page.locator(".location-panel")).toContainText("Gubugklakah, Poncokusumo, Kabupaten Malang");
+  await expect(page.locator(".location-panel")).toContainText("Wahyu Indah Mala Rohmana");
+  const roster = page.getByRole("list", { name: "Daftar anggota KKM 10" });
+  await expect(roster.getByRole("listitem")).toHaveCount(14);
+  await expect(roster).toContainText("AISYAH DINDA ZAFIRA");
+  await expect(roster).toContainText("WIDYA AULIA RAMADHANI");
+  await expect(roster).not.toContainText(/\b\d{10,}\b/);
 });
 
 test("public and sign-in copy has no em dash in visible or accessible labels", async ({ page }) => {
-  for (const path of ["/", "/tentang", "/program", "/konsep", "/galeri", "/blog", "/dokumen", "/kontak", "/masuk"]) {
+  for (const path of ["/", "/tentang", "/program", "/konsep", "/galeri", "/blog", "/dokumen", "/kontak", "/masuk", "/buat-akun"]) {
     await page.goto(path);
     const copy = await page.evaluate(() => [
       document.title,
