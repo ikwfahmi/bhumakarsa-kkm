@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+test("laptop hero keeps the logo poster and actions on the first screen", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  for (const viewport of [{ width: 1536, height: 756 }, { width: 1366, height: 660 }, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => document.fonts.ready);
+    const outside = await page.locator(".hero-visual, .hero-note, .hero-sticker, .hero-buttons, .hero-scroll-link, .hero-explore-trigger").evaluateAll(elements => elements.flatMap(element => {
+      const { top, bottom, left, right } = element.getBoundingClientRect();
+      return top < 0 || bottom > window.innerHeight || left < 0 || right > window.innerWidth ? [{ element: element.classList.value, top, bottom, left, right }] : [];
+    }));
+    expect(outside, JSON.stringify(viewport)).toEqual([]);
+    await expect(page.locator(".hero-visual .garden-landscape")).toHaveCount(0);
+    await expect(page.locator(".garden-grow-button")).toHaveCount(0);
+    expect((await page.locator(".hero-note").boundingBox())?.width).toBeGreaterThan(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
 test("hero responds to a mouse and becomes still with reduced motion", async ({ page, isMobile }) => {
   test.skip(isMobile, "Touch scrolling must not be captured by the decorative pointer effect.");
   await page.goto("/");

@@ -2,11 +2,14 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { createHmac } from 'node:crypto';
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 import { siteOrigin } from '@/lib/supabase/env';
-import { amountSchema, contentPayloadSchema, emailSchema, field, idSchema, jsonField, kindSchema, optionalId, passwordSchema, settingsSchema, versionSchema, visibilitySchema } from '@/lib/validation';
+import { accountRequestSchema, amountSchema, contentPayloadSchema, emailSchema, field, idSchema, jsonField, kindSchema, optionalId, passwordSchema, settingsSchema, versionSchema, visibilitySchema } from '@/lib/validation';
 import type { ActionResult, Member } from '@/lib/types';
 
 function message(error: unknown): string {
@@ -49,6 +52,29 @@ export async function signInAction(form: FormData): Promise<ActionResult> {
       throw new Error(profile.error?.message || 'Akun anggota tidak aktif atau belum terdaftar. Hubungi pemilik.');
     }
     return {message:'Berhasil masuk.'};
+  });
+}
+export async function submitAccountRequestAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const input = accountRequestSchema.parse({ display_name: field(form, 'display_name'), email: field(form, 'email') });
+    // Honeypot requests receive the same response as accepted submissions.
+    if (field(form, 'website').trim()) return { message: 'Jika permintaan dapat diproses, pemilik akan meninjaunya dan membagikan tautan aktivasi secara pribadi.' };
+    const secret = process.env.SUPABASE_SECRET_KEY;
+    if (!secret) throw new Error('Pendaftaran akun belum siap. Hubungi pemilik kelompok.');
+    const requestHeaders = await headers();
+    const forwardedAddress = requestHeaders.get('x-forwarded-for')?.split(',').at(-1)?.trim() || '';
+    const realAddress = requestHeaders.get('x-real-ip')?.trim() || '';
+    const address = isIP(forwardedAddress) ? forwardedAddress : isIP(realAddress) ? realAddress : 'unknown';
+    const fingerprint = createHmac('sha256', secret).update(address).digest('hex');
+    const admin = createAdminSupabase();
+    const { data, error } = await admin.rpc('submit_account_request', {
+      p_display_name: input.display_name,
+      p_email: input.email,
+      p_fingerprint_hash: fingerprint,
+    });
+    if (error) throw new Error(error.message);
+    if (data !== true) throw new Error('Terlalu banyak permintaan dari jaringan ini. Coba lagi dalam satu jam.');
+    return { message: 'Permintaan akun terkirim. Pemilik akan meninjau dan membagikan tautan aktivasi secara pribadi jika disetujui.' };
   });
 }
 export async function signOutAction(): Promise<ActionResult> {
@@ -121,6 +147,50 @@ export async function generateMemberLinkAction(form: FormData): Promise<ActionRe
     url.searchParams.set('token_hash',data.properties.hashed_token);
     url.searchParams.set('type',type);
     return {url:url.toString(),message:'Tautan dibuat. Salin dan berikan secara pribadi; email tidak dikirim.'};
+  });
+}
+export async function approveAccountRequestAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const { client } = await activeClient(true);
+    const id = idSchema.parse(field(form, 'id'));
+    const { data: claimedRows, error: claimError } = await client.rpc('claim_account_request', { p_id: id });
+    if (claimError) throw new Error(claimError.message);
+    const request = Array.isArray(claimedRows) ? claimedRows[0] as { display_name: string; email: string; existing_user_id: string | null } | undefined : undefined;
+    if (!request) throw new Error('Permintaan tidak ditemukan atau sedang diproses.');
+
+    let canRelease = !request.existing_user_id;
+    try {
+      const origin = siteOrigin();
+      const admin = createAdminSupabase();
+      const linkType = request.existing_user_id ? 'recovery' : 'invite';
+      const { data, error } = await admin.auth.admin.generateLink({ type: linkType, email: request.email, options: { redirectTo: `${origin}/auth/activate` } });
+      if (error) throw new Error(error.message);
+      if (!data.user || !data.properties?.hashed_token) throw new Error('Supabase tidak menghasilkan token aktivasi.');
+      canRelease = false;
+      const userId = request.existing_user_id || data.user.id;
+      const { data: profile, error: profileError } = await admin.from('profiles').select('id,role,active').eq('id', userId).maybeSingle();
+      if (profileError) throw new Error(profileError.message);
+      if (profile && (profile.role !== 'member' || !profile.active)) throw new Error('Akun ini sudah terdaftar tetapi tidak aktif sebagai anggota. Periksa aksesnya dari dashboard.');
+      if (!profile) {
+        const inserted = await admin.from('profiles').insert({ id: userId, display_name: request.display_name, role: 'member', active: true });
+        if (inserted.error) throw new Error(`Tautan sudah dibuat, tetapi profil anggota belum tersimpan. Permintaan dikunci sementara agar tidak membuat akun ganda: ${inserted.error.message}`);
+      }
+      const { error: completeError } = await client.rpc('complete_account_request', { p_id: id });
+      if (completeError) throw new Error(`Profil anggota sudah dibuat, tetapi permintaan belum ditutup. Muat ulang daftar sebelum mencoba lagi: ${completeError.message}`);
+      const url = new URL('/auth/activate', origin);
+      url.searchParams.set('token_hash', data.properties.hashed_token);
+      url.searchParams.set('type', linkType);
+      return { url: url.toString(), message: `Permintaan disetujui dan tautan ${linkType === 'invite' ? 'aktivasi' : 'pemulihan'} dibuat. Salin dan kirim hanya ke email pendaftar.` };
+    } catch (error) {
+      if (canRelease) await client.rpc('release_account_request', { p_id: id });
+      throw error;
+    }
+  });
+}
+export async function removeAccountRequestAction(form: FormData): Promise<ActionResult> {
+  return run(async () => {
+    await rpc('remove_account_request', { p_id: idSchema.parse(field(form, 'id')) }, true);
+    return { message: 'Permintaan akun dihapus.' };
   });
 }
 export async function verifyActivationAction(form: FormData): Promise<ActionResult> {

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, KeyRound, LockKeyhole } from "lucide-react";
-import { signInAction, updatePasswordAction, verifyActivationAction } from "@/app/actions";
+import { signInAction, submitAccountRequestAction, updatePasswordAction, verifyActivationAction } from "@/app/actions";
 import type { ActionResult } from "@/lib/types";
 import { ActionFeedback, actionFailure } from "./ActionFeedback";
 
@@ -17,7 +18,19 @@ export function SignInForm({ configured }: { configured: boolean }) {
     try { const response = await signInAction(new FormData(event.currentTarget)); setResult(response); if (response.ok) { router.push("/dashboard"); router.refresh(); } }
     catch (error) { setResult(actionFailure(error)); } finally { setBusy(false); }
   }
-  return <><span className="auth-icon"><LockKeyhole size={24} /></span><h2>Selamat datang kembali.</h2><p className="dash-muted">Masuk untuk melanjutkan langkah baikmu.</p>{!configured && <div className="dash-notice"><strong>Koneksi belum disiapkan</strong><p>Masuk tersedia setelah penanggung jawab menghubungkan Supabase. Situs publik tetap dapat dijelajahi.</p></div>}<form className="dash-form" onSubmit={submit}><label>Email<input name="email" type="email" autoComplete="username" placeholder="nama@email.com" required disabled={!configured || busy} /></label><label>Kata sandi<div className="dash-password"><input name="password" type={show ? "text" : "password"} autoComplete="current-password" required disabled={!configured || busy} /><button type="button" aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShow(!show)}>{show ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></label><ActionFeedback result={result} /><button className="dash-button" disabled={busy || !configured}>{busy ? "Sedang masuk…" : "Masuk ke ruang kerja"}<ArrowRight size={18} /></button></form><p className="auth-help">Belum punya akun atau lupa kata sandi? Hubungi pemilik kelompok untuk mendapatkan tautan aktivasi atau pemulihan secara pribadi.</p></>;
+  return <><span className="auth-icon"><LockKeyhole size={24} /></span><h2>Selamat datang kembali.</h2><p className="dash-muted">Masuk untuk melanjutkan langkah baikmu.</p>{!configured && <div className="dash-notice"><strong>Koneksi belum disiapkan</strong><p>Masuk tersedia setelah penanggung jawab menghubungkan Supabase. Situs publik tetap dapat dijelajahi.</p></div>}<form className="dash-form" onSubmit={submit}><label>Email<input name="email" type="email" autoComplete="username" placeholder="nama@email.com" required disabled={!configured || busy} /></label><label>Kata sandi<div className="dash-password"><input name="password" type={show ? "text" : "password"} autoComplete="current-password" required disabled={!configured || busy} /><button type="button" aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setShow(!show)}>{show ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></label><ActionFeedback result={result} /><button className="dash-button" disabled={busy || !configured}>{busy ? "Sedang masuk…" : "Masuk ke ruang kerja"}<ArrowRight size={18} /></button></form><p className="auth-help">Belum punya akun? <Link href="/buat-akun">Ajukan pembuatan akun</Link>. Untuk pemulihan kata sandi, hubungi pemilik kelompok.</p></>;
+}
+
+export function AccountRequestForm({ configured }: { configured: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ActionResult | null>(null);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setResult(null);
+    try { setResult(await submitAccountRequestAction(new FormData(event.currentTarget))); }
+    catch (error) { setResult(actionFailure(error)); }
+    finally { setBusy(false); }
+  }
+  return <><span className="auth-icon"><LockKeyhole size={24} /></span><h2>Ajukan akun baru.</h2><p className="dash-muted">Pemilik akan meninjau permintaanmu. Akses ruang anggota baru tersedia setelah disetujui dan tautan aktivasi digunakan.</p>{!configured && <div className="dash-notice"><strong>Pendaftaran belum disiapkan</strong><p>Pemilik perlu menghubungkan Supabase sebelum permintaan akun dapat dikirim.</p></div>}<form className="dash-form" onSubmit={submit}><label>Nama lengkap<input name="display_name" autoComplete="name" maxLength={120} required disabled={!configured || busy} /></label><label>Email<input name="email" type="email" autoComplete="email" maxLength={320} required disabled={!configured || busy} /></label><div className="auth-honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div><ActionFeedback result={result} /><button className="dash-button" disabled={!configured || busy}>{busy ? "Mengirim permintaan…" : "Kirim permintaan"}<ArrowRight size={18} /></button></form><p className="auth-help">Permintaan tidak langsung memberi akses. Jika disetujui, pemilik akan mengirim tautan aktivasi ke email yang kamu isi. Sudah punya akun? <Link href="/masuk">Masuk</Link>.</p></>;
 }
 
 export function ActivationForm({ tokenHash, type, configured }: { tokenHash: string; type: string; configured: boolean }) {

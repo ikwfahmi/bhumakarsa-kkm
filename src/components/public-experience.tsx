@@ -1,25 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
+import { useMotionPreference } from "./use-motion-preference";
+import { useMotionSetting } from "./use-motion-setting";
 import "./public-experience.css";
-
-const motionQuery = "(prefers-reduced-motion: reduce)";
-function subscribeToMotion(listener: () => void) {
-  const query = window.matchMedia(motionQuery);
-  query.addEventListener("change", listener);
-  return () => query.removeEventListener("change", listener);
-}
-function prefersReducedMotion() { return window.matchMedia(motionQuery).matches; }
-function serverMotionPreference() { return true; }
 
 export function PublicExperience({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const reduced = useSyncExternalStore(subscribeToMotion, prefersReducedMotion, serverMotionPreference);
-  const motion = !reduced;
+  const reduced = useMotionPreference();
+  const { setting } = useMotionSetting();
+  const motion = !reduced && setting === "on";
 
   useEffect(() => {
     const element = root.current;

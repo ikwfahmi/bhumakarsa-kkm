@@ -1,0 +1,49 @@
+# Referensi footer dan keterbacaan BHUMAKARSA
+
+Tanggal pemeriksaan: **6 Desember 2026**. Fokus: kontak yang mudah dikenali, logo aplikasi, pengelompokan tautan, dan ukuran teks kecil. Catatan ini memisahkan pengamatan situs sumber dari rekomendasi untuk BHUMAKARSA.
+
+## Metode dan batas pemeriksaan
+
+Empat belas situs pihak pertama dibuka langsung memakai Chromium/Playwright pada viewport 1440 × 1000. Pengamatan berasal dari halaman yang benar-benar dikembalikan, DOM footer, tujuan tautan, markup ikon, dan computed style. Ukuran font di bawah adalah CSS pixel pada kunjungan tersebut, bukan ukuran yang berlaku di semua perangkat. Lima halaman penjelasan W3C juga diambil langsung melalui HTTPS dan semuanya mengembalikan HTTP 200.
+
+Sebelas situs mengembalikan konten situsnya; tiga menolak akses. Footer dapat diperiksa pada sepuluh situs. Halaman UM tersedia, tetapi footer tidak ditemukan dalam DOM yang ditangkap. Hasil ini tidak menyatakan bahwa situs UM secara umum tidak memiliki footer. Tidak dilakukan audit aksesibilitas menyeluruh pada situs referensi. Halaman penolakan tidak dipakai sebagai referensi desain.
+
+## Pengamatan sumber
+
+| Situs yang diperiksa | Akses | Pengamatan konkret pada halaman yang diterima |
+| --- | --- | --- |
+| [UIN Maulana Malik Ibrahim Malang](https://uin-malang.ac.id/) | 200, konten tersedia | Footer mengawali identitas universitas, alamat, email, dan telepon sebelum dua kelompok navigasi. Teks kontak/tautan terukur 15px dengan line-height 24.75px; judul kelompok 21px. Email merupakan tautan `mailto:`. |
+| [Universitas Gadjah Mada](https://ugm.ac.id/id/) | 200, konten tersedia | Identitas, alamat, dan kontak menjadi satu blok ringkas. Teks alamat/kontak terukur 16px dengan line-height sekitar 27.43px. Tautan media sosial memuat SVG platform Instagram, YouTube, Facebook, X, LinkedIn, dan TikTok. |
+| [Universitas Indonesia](https://www.ui.ac.id/) | Ditolak, meski HTTP 200 | Judul halaman yang diterima adalah `Request Rejected`. Footer universitas tidak dapat diperiksa; tidak ada pola desain yang disimpulkan. |
+| [Institut Teknologi Sepuluh Nopember](https://www.its.ac.id/) | 200, konten tersedia | Footer memisahkan alamat kampus, kelompok navigasi, dan media sosial. Tautan sosial menyertakan nama akun yang terbaca. Banyak tautan navigasi terukur 12px/17.14px, sedangkan judul tautan kelompok 13px/18.57px. Kepadatan dan ukuran kecil ini tidak dipilih sebagai sasaran BHUMAKARSA. |
+| [Universitas Negeri Malang](https://um.ac.id/) | 200, halaman tersedia; footer belum teramati | Halaman beranda dan konten akhir halaman tersedia, tetapi pemilihan elemen `footer`, `contentinfo`, atau penanda footer tidak menghasilkan footer yang dapat diperiksa. Tidak ada klaim tentang tipografi atau ikon footer. |
+| [Indorelawan](https://www.indorelawan.org/) | 200, konten tersedia | Footer menempatkan penjelasan organisasi, lokasi kontak, tautan organisasi, dan kanal sosial. Isi/tautan terukur 14px/20px; nama lokasi 16px/24px. Kanal sosial memakai berkas gambar platform, termasuk Instagram, WhatsApp, dan TikTok, dengan `aria-label`. Satu tautan `wa.me` berikon WhatsApp mempunyai label TikTok pada snapshot, sehingga pasangan label dan tujuan perlu diverifikasi saat mengadaptasi pola ini. |
+| [Kitabisa](https://kitabisa.com/) | 403, tantangan Cloudflare | Konten footer Kitabisa tidak tersedia. Footer halaman tantangan tidak dipakai sebagai contoh. |
+| [WWF Indonesia](https://www.wwf.id/) | 200, konten tersedia | Kontak, artikel/publikasi, informasi organisasi, dan kanal sosial berada dalam kelompok berbeda. Teks kontak/tautan terukur 18px/27px. Media sosial menggunakan SVG platform. |
+| [UNICEF Indonesia](https://www.unicef.org/indonesia/id) | 200, konten tersedia | Navigasi kegiatan/informasi, kanal sosial, dan tautan kontak/hukum dipisahkan. Tautan navigasi utama terukur 14px/18px; kontak/hukum 12px/16px. Tautan ikon sosial menyertakan teks nama platform yang disembunyikan secara visual untuk teknologi bantu. |
+| [Dicoding](https://www.dicoding.com/) | 200, konten tersedia | Kelompok tautan mengikuti jenis kebutuhan, lalu bantuan/perusahaan dan bagian hukum. Tautan terukur 16px/24px; judul kelompok dan copyright 14px/20px. Ikon Instagram, YouTube, LinkedIn, X, TikTok, dan Facebook memakai berkas SVG platform. Link memiliki `aria-label` nama platform; gambar dekoratif di dalamnya memakai `alt=""`. |
+| [Kompas.com](https://www.kompas.com/) | 200, konten tersedia | Footer membedakan kanal berita, jaringan, dan tautan perusahaan/kontak. Tautan kanal terukur 14px dengan line-height 28px. Link ikon sosial memiliki `aria-label` platform. Jumlah tautan yang sangat banyak mengikuti kebutuhan portal berita dan tidak menjadi sasaran footer kelompok KKM. |
+| [GOV.UK](https://www.gov.uk/) | 200, konten tersedia | Footer membedakan layanan/informasi, aktivitas pemerintah, dan bantuan/kontak. Tautan utama terukur 19px/25px; judul kelompok 24px/30px. Nama tujuan tetap tertulis jelas tanpa bergantung pada ikon sosial. |
+| [charity: water](https://www.charitywater.org/) | 200, konten tersedia | Tindakan, partisipasi, informasi organisasi, dan kontak mempunyai kelompok sendiri. Tautan umum terukur 15px/18px; bagian legal 14px. Link media sosial mempunyai ikon platform dan teks nama platform untuk pembaca layar. |
+| [American Red Cross](https://www.redcross.org/) | 403, `Access Denied` | Footer organisasi tidak dapat diperiksa; tidak ada pola desain yang disimpulkan. |
+
+## Rekomendasi untuk BHUMAKARSA
+
+1. **Tampilkan logo aplikasi yang benar bersama nama kanal.** Instagram dan TikTok perlu memakai bentuk merek yang dapat dikenali. Email yang telah dikonfirmasi memakai Gmail dapat diberi logo Gmail dan label Email. Pola gambar/SVG plus nama aksesibel mengikuti contoh [Dicoding](https://www.dicoding.com/) dan [Indorelawan](https://www.indorelawan.org/). Jangan mengganti TikTok dengan not musik umum atau menambah akun yang belum diberikan pemilik.
+2. **Pertahankan nama tujuan dalam teks.** Nama platform dan alamat/akun membantu pengguna memahami tindakan sebelum membuka aplikasi. SVG dekoratif memakai `aria-hidden="true"`; tautan tetap mendapat nama dari teks terlihat atau `aria-label`. Tautan bergambar juga perlu nama yang sesuai tujuan, seperti contoh [UNICEF](https://www.unicef.org/indonesia/id). Nama, logo, dan `href` perlu diperiksa sebagai satu pasangan agar kekeliruan label yang ditemukan pada referensi tidak ikut terbawa.
+3. **Gunakan 16px sebagai sasaran teks kontak dan navigasi footer.** Ini pilihan produk agar informasi utama tetap nyaman dibaca, didukung ukuran yang teramati pada [UGM](https://ugm.ac.id/id/) dan [Dicoding](https://www.dicoding.com/). Line-height sekitar 1.5–1.7 memberi ruang baca. Teks pendamping dapat 14px dengan kontras memadai; alamat email dan akun tidak dijadikan teks sangat kecil. WCAG tidak menetapkan minimum universal 16px.
+4. **Bedakan identitas, jelajah situs, dan kontak tanpa memperbesar daftar.** Gunakan hanya halaman/anchor dan kanal yang sudah tersedia. Prinsip pengelompokan terlihat pada [UIN Malang](https://uin-malang.ac.id/), [WWF Indonesia](https://www.wwf.id/), dan [GOV.UK](https://www.gov.uk/). Pada layar sempit, susun kelompok secara vertikal dan biarkan email panjang membungkus.
+5. **Prioritaskan keterbacaan pada kedua tema.** Teks kecil memakai warna solid yang cukup kontras, bukan opacity rendah hanya karena berada di footer. Logo tetap memiliki siluet yang jelas pada latar army maupun krem. Ukuran huruf yang besar saja tidak menjamin keterbacaan, sehingga kontras dan pembungkusan teks perlu diuji terpisah.
+6. **Beri ruang sentuh yang lapang.** Gambar logo sekitar 20–24px dapat berada di dalam tautan dengan bidang sentuh sekitar 44px dan fokus keyboard yang terlihat. Ukuran 44px ini sasaran kenyamanan produk, bukan klaim minimum AA yang berlaku tanpa pengecualian.
+
+## Dasar aksesibilitas dan pemeriksaan implementasi
+
+| Sumber W3C yang dibaca | Aturan yang relevan | Pemeriksaan BHUMAKARSA |
+| --- | --- | --- |
+| [SC 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) | Teks biasa membutuhkan rasio kontras sekurangnya 4.5:1; teks besar memiliki ambang 3:1. Ada pengecualian yang dijelaskan pada sumber. | Ukur warna teks/footer pada tema terang dan gelap; jangan menyatakan lulus hanya dari kesan visual. |
+| [SC 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) | Dengan pengecualian caption dan gambar teks, teks dapat diperbesar sampai 200% tanpa kehilangan isi atau fungsi. | Cek pembesaran teks, termasuk navigasi, tombol, email, dan teks kecil. |
+| [SC 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) | Konten gulir vertikal perlu dapat mengalir pada lebar setara 320 CSS pixel tanpa kehilangan informasi/fungsi atau membutuhkan gulir dua arah, kecuali konten yang memang membutuhkan tata letak dua dimensi. | Cek 320px, email panjang, pemisahan kelompok footer, dan teks saat diperbesar. |
+| [SC 2.4.4 Link Purpose (In Context)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html) | Tujuan link dapat ditentukan dari teks link atau konteks yang dapat ditentukan secara programatis, dengan pengecualian yang dijelaskan sumber. | Pastikan logo Instagram/TikTok/email memiliki nama link yang benar dan tujuan yang cocok. |
+| [SC 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | Ambang AA untuk target pointer adalah 24 × 24 CSS pixel dengan pengecualian, termasuk spacing dan link inline. Sumber membedakannya dari ambang enhanced 44 × 44px. | Gunakan ruang sentuh yang lapang untuk kanal sosial dan cek jarak antarlink. |
+
+Pemeriksaan implementasi di atas adalah kriteria kerja, bukan laporan bahwa perubahan situs sudah lolos. Penelitian ini hanya menambahkan catatan referensi; tidak mengubah kode aplikasi atau menyalin data kontak organisasi sumber.

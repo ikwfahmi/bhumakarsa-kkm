@@ -26,4 +26,12 @@ Scoped ESLint passed for all backend TypeScript, scripts and backend tests. `nod
 
 No Supabase credentials were available. The migration has executed successfully in PGlite, but live GoTrue invitation/recovery/session behavior, live Storage MIME/size handling and deployment remain untested. Auth/storage stubs test database authorization, not the hosted APIs. Configure the real project's Auth signup settings to disable public signup; unregistered users receive no application access even if an external Auth account exists. Invitation generation can create an Auth user before a profile insert fails; the action reports this partial state honestly for owner/operator reconciliation rather than pretending success. No cloud accounts/deployment, outbound messages or commits were made.
 
+## Owner-reviewed account requests
+
+The 11 December 2026 account-request flow adds a private owner-only request queue, a server-side HMAC fingerprint rate limit, honeypot handling, a capped queue, and atomic owner claim/release/complete RPCs. Public Auth signup remains disabled. Approval uses a one-time invite; a retry detects an Auth user left by a partial earlier attempt and uses recovery instead of making a duplicate profile. Rejection removes the request, including stale processing requests after their lease. The public response is generic so it does not disclose whether an email already has an account.
+
+PGlite tests cover request privacy, duplicate email handling, owner-only processing, claim/release/complete, rejection and per-source rate limits. Live migration and hosted Auth behavior still require migration application and production verification. Raw source IPs are not stored; proxy headers must provide a trustworthy client address for per-source limiting.
+
+The Supabase CLI session can see the linked production project. A remote dry run lists `202612060001_location_socials.sql` and `202612110001_account_requests.sql` as pending. Neither migration has been applied from this task. The workspace has no Supabase API values in `.env.local`, so the hosted form and invite flow were not exercised.
+
 Images/PDFs upload to `${member.id}/${crypto.randomUUID()}.webp|pdf`; replacement/deletion policies are intentionally absent so existing published snapshots cannot be silently overwritten. Old unreferenced storage files require a separately reviewed owner archival/cleanup procedure.
