@@ -124,6 +124,8 @@
 .game-control:hover:not(:disabled) { background: var(--soft); transform: translateY(-2px); }
 .game-control:active:not(:disabled) { transform: translateY(1px); }
 .game-control:disabled { opacity: .5; border-color: var(--line); }
+.game-duck-control { touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-duck-control.is-active { background: var(--gold); transform: translateY(1px); }
 .playground-footer { display: flex; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 11px; margin-top: 21px; }
 .playground-section + .closing-section { margin-top: 85px; }
 .public-experience :is(a[href], button, summary, select) { cursor: pointer; }

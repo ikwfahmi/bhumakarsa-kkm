@@ -17,7 +17,7 @@ Design Read: ENERGY 3 / RHYTHM 3 / MOTION 3. Army, krem, dan emas tetap menjadi 
 1. Hero poster BHUMAKARSA: kartu logo berorbit dan stiker, tanpa lanskap di sisi kanan; kartu merespons pointer dan menyertakan tautan langsung ke game.
 2. Pita teks berjalan berisi identitas dan semangat pengabdian. Dapat dijeda; berhenti pada reduced motion. Salinan dekoratif disembunyikan dari pembaca layar.
 3. Cerita Berakar / Bergerak / Bertumbuh dengan ilustrasi yang berubah saat scroll atau pilihan tombol. Isi menggambarkan nilai, bukan kegiatan/capaian rekaan.
-4. Bhuma Run: lompati batu, ambil benih, kejar rekor pribadi. Keyboard (spasi/panah atas), klik/tap, jeda/lanjut, main ulang, tab tidak aktif dan keluar viewport menjeda. Skor tidak terkirim ke server. Storage yang diblokir atau rusak tidak menggagalkan game.
+4. Bhuma Run: lompati batu, menunduk di bawah burung, ambil benih, dan kejar rekor pribadi. Laju bertambah bertahap seiring jarak. Keyboard (spasi/panah atas untuk melompat, tahan panah bawah/S untuk menunduk), tombol tahan di layar sentuh, jeda/lanjut, dan main ulang tersedia. Tab tidak aktif dan keluar viewport menjeda. Skor tidak terkirim ke server. Storage yang diblokir atau rusak tidak menggagalkan game.
 5. Semua konten publik tetap dirender server; autentikasi, persetujuan, data anggota, dan pengaturan Supabase memakai alur yang ada.
 
 ## Alasan visual dan batas perilaku

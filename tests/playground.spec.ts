@@ -73,6 +73,18 @@ test("runner starts, jumps, pauses, ends and replays", async ({ page }) => {
   await expect(game).toHaveAttribute("data-phase", "running");
   await expect(game.locator("canvas")).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const duck = game.getByRole("button", { name: "Nunduk" });
+  const bounds = await duck.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+  await page.mouse.down();
+  await expect(game).toHaveAttribute("data-ducking", "true");
+  await page.mouse.up();
+  await expect(game).toHaveAttribute("data-ducking", "false");
+  await page.keyboard.down("ArrowDown");
+  await expect(game).toHaveAttribute("data-ducking", "true");
+  await page.keyboard.up("ArrowDown");
+  await expect(game).toHaveAttribute("data-ducking", "false");
   await page.getByRole("button", { name: "Lompat", exact: true }).click();
   await page.getByRole("button", { name: "Jeda permainan", exact: true }).click();
   await expect(game).toHaveAttribute("data-phase", "paused");

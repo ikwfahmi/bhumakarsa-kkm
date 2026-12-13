@@ -24,7 +24,7 @@ Optimasi pemuatan dan animasi untuk mobile serta desktop dicatat pada `anti-slop
 | Tipografi slogan mengikuti pointer dengan transisi CSS | Menonjolkan makna nama dan memberi respons visual tanpa runtime animasi tambahan; kontrol jeda serta reduced motion mengembalikan judul ke posisi diam. |
 | Pita identitas berjalan dengan kontrol jeda | Membawa ritme dari pembuka menuju profil, dengan teks identitas yang benar dan kontrol gerak. |
 | Cerita Berakar, Bergerak, Bertumbuh | Menjelaskan nilai pengabdian melalui pilihan kata dan perpindahan ilustrasi saat scroll, tanpa mengarang kegiatan. |
-| Bhuma Run memakai Canvas setelah diklik | Memberi selingan bermain yang sesuai motif benih, tanpa akun atau layanan tambahan. Jeda, rekor pribadi, fallback, dan keyboard tersedia. |
+| Bhuma Run memakai Canvas setelah diklik, dengan burung rendah yang dihindari sambil menunduk | Memberi selingan bermain sesuai motif benih tanpa akun tambahan. Kontrol tahan mendukung layar sentuh dan keyboard; laju meningkat bertahap mengikuti jarak. Jeda, rekor pribadi, dan fallback tetap tersedia. |
 | Mode jelajah opt-in di poster hero | Tiga titik Bumi, Gerak, dan Negeri menjelaskan arah pengabdian tanpa menambah visual gunung. Panel memakai orbit logo sebagai motif kelompok; gerak pointer berhenti jika animasi dimatikan. |
 | Footer tiga kolom mulai 700 px, dengan kontak menyesuaikan ruang | Identitas kelompok dan dua kelompok navigasi tetap sejajar seperti referensi pemilik; kontak memakai baris tersendiri sampai layar cukup lebar agar alamat email tetap terbaca. |
 | Status navigasi singkat dan loading halaman tanpa animasi berulang | Sentuhan mendapat respons saat jaringan masih menunggu; status berada di luar menu agar tetap terlihat setelah menu ponsel ditutup. |

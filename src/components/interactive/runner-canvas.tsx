@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
-import { createRun, jumpRun, stepRun, type Run, type RunPhase } from "./runner-engine";
+import { createRun, duckRun, jumpRun, releaseDuckRun, stepRun, type Run, type RunPhase } from "./runner-engine";
 
 const recordKey = "bhumakarsa-run-record";
 const ground = 268;
@@ -35,17 +35,28 @@ function draw(ctx: CanvasRenderingContext2D, run: Run, dark: boolean, reduced: b
     ctx.beginPath(); ctx.moveTo(x, 293); ctx.lineTo(x + 24, 293); ctx.moveTo(x + 35, 317); ctx.lineTo(x + 45, 317); ctx.stroke();
   }
   // The playable seed is drawn with native paths rather than an external sprite.
-  const bounce = run.phase === "running" && run.height === 0 && !reduced ? Math.sin(run.distance * .12) * 2 : 0;
+  const crouching = run.duckHeld && run.height === 0;
+  const bounce = run.phase === "running" && run.height === 0 && !crouching && !reduced ? Math.sin(run.distance * .12) * 2 : 0;
   const playerY = ground - run.height + bounce;
   ctx.save(); ctx.translate(116, playerY);
   ctx.fillStyle = "#d4b16a"; ctx.strokeStyle = "#1f3026"; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.ellipse(0, -22, 19, 22, -.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#294735";
-  ctx.beginPath(); ctx.ellipse(-8, -53, 13, 6, .6, 0, Math.PI * 2); ctx.ellipse(11, -57, 14, 7, -.5, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, -55); ctx.stroke();
-  ctx.fillStyle = "#1f3026"; ctx.fillRect(1, -27, 3, 5); ctx.fillRect(11, -27, 3, 5);
-  ctx.beginPath(); ctx.arc(8, -17, 4, 0, Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(-13, 4); ctx.moveTo(8, -2); ctx.lineTo(13, 4); ctx.stroke();
+  if (crouching) {
+    ctx.beginPath(); ctx.ellipse(0, -15, 23, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#294735";
+    ctx.beginPath(); ctx.ellipse(-8, -33, 12, 4, .45, 0, Math.PI * 2); ctx.ellipse(10, -35, 12, 4, -.45, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, -34); ctx.stroke();
+    ctx.fillStyle = "#1f3026"; ctx.fillRect(7, -19, 3, 4);
+    ctx.beginPath(); ctx.arc(10, -12, 3, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11, -2); ctx.lineTo(-16, 3); ctx.moveTo(10, -2); ctx.lineTo(15, 3); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.ellipse(0, -22, 19, 22, -.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#294735";
+    ctx.beginPath(); ctx.ellipse(-8, -53, 13, 6, .6, 0, Math.PI * 2); ctx.ellipse(11, -57, 14, 7, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -41); ctx.lineTo(0, -55); ctx.stroke();
+    ctx.fillStyle = "#1f3026"; ctx.fillRect(1, -27, 3, 5); ctx.fillRect(11, -27, 3, 5);
+    ctx.beginPath(); ctx.arc(8, -17, 4, 0, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(-13, 4); ctx.moveTo(8, -2); ctx.lineTo(13, 4); ctx.stroke();
+  }
   ctx.restore();
   for (const item of run.items) {
     if (item.taken) continue;
@@ -53,6 +64,18 @@ function draw(ctx: CanvasRenderingContext2D, run: Run, dark: boolean, reduced: b
       ctx.fillStyle = dark ? "#899481" : "#78836e"; ctx.strokeStyle = ink; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(item.x, ground); ctx.lineTo(item.x + 3, ground - 22); ctx.lineTo(item.x + 16, ground - 33); ctx.lineTo(item.x + 29, ground - 20); ctx.lineTo(item.x + 33, ground); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(item.x + 6, ground - 10); ctx.lineTo(item.x + 22, ground - 17); ctx.stroke();
+    } else if (item.kind === "bird") {
+      const wing = reduced ? 0 : Math.sin(run.distance * .14) * 6;
+      ctx.save(); ctx.translate(item.x + 22, ground - item.height);
+      ctx.fillStyle = "#d4b16a"; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 16, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(14, -3, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(15, -4, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d4b16a";
+      ctx.beginPath(); ctx.moveTo(19, -2); ctx.lineTo(25, 0); ctx.lineTo(19, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, 0); ctx.quadraticCurveTo(-9, -4 - wing, -16, -11 - wing); ctx.quadraticCurveTo(-10, -3 - wing, -3, 0); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-22, -5); ctx.lineTo(-18, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
     } else {
       ctx.fillStyle = "#d4b16a"; ctx.strokeStyle = "#294735"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(item.x, ground - item.height, 8, 12, .5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -68,6 +91,7 @@ export default function RunnerCanvas() {
   const record = useRef(0);
   const [phase, setPhase] = useState<RunPhase>("running");
   const [stats, setStats] = useState({ score: 0, seeds: 0, best: 0 });
+  const [ducking, setDucking] = useState(false);
   const [unsupported, setUnsupported] = useState(false);
 
   useEffect(() => {
@@ -106,6 +130,8 @@ export default function RunnerCanvas() {
       paint();
       if (now - lastStats > 100 || currentPhase === "over") { publish(); lastStats = now; }
       if (currentPhase === "over") {
+        releaseDuckRun(run.current);
+        setDucking(false);
         record.current = Math.max(record.current, run.current.score);
         try { localStorage.setItem(recordKey, String(record.current)); } catch {}
         publish(); setPhase("over");
@@ -113,39 +139,71 @@ export default function RunnerCanvas() {
     }
     function wake() { previous = 0; window.cancelAnimationFrame(animation); animation = window.requestAnimationFrame(frame); paint(); publish(); }
     function pause() {
-      if (run.current.phase === "running") { run.current.phase = "paused"; setPhase("paused"); window.cancelAnimationFrame(animation); paint(); }
+      if (run.current.phase === "running") { run.current.phase = "paused"; releaseDuckRun(run.current); setDucking(false); setPhase("paused"); window.cancelAnimationFrame(animation); paint(); }
     }
     function hidden() { if (document.hidden) pause(); }
+    function blurred() { releaseDuckRun(run.current); setDucking(false); }
     const observer = new IntersectionObserver(entries => { if (!entries[0].isIntersecting) pause(); }, { threshold: 0 });
     if (region.current) observer.observe(region.current);
     const size = new ResizeObserver(resize); size.observe(surface);
     surface.addEventListener("run-change", wake);
     motion.addEventListener("change", paint);
     document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("blur", blurred);
     resize(); wake(); surface.focus({ preventScroll: true });
     return () => {
       window.cancelAnimationFrame(animation); observer.disconnect(); size.disconnect(); theme.disconnect();
-      surface.removeEventListener("run-change", wake); motion.removeEventListener("change", paint); document.removeEventListener("visibilitychange", hidden);
+      surface.removeEventListener("run-change", wake); motion.removeEventListener("change", paint); document.removeEventListener("visibilitychange", hidden); window.removeEventListener("blur", blurred);
     };
   }, []);
 
   function update(next: RunPhase) {
     if (next === "running" && (run.current.phase === "over" || run.current.phase === "ready")) run.current = createRun();
+    if (next !== "running" || run.current.phase !== "running") { releaseDuckRun(run.current); setDucking(false); }
     run.current.phase = next;
     setPhase(next);
     canvas.current?.dispatchEvent(new Event("run-change"));
   }
   function jump() { if (run.current.phase === "running") jumpRun(run.current); }
+  function beginDuck() {
+    if (run.current.phase !== "running") return;
+    duckRun(run.current);
+    setDucking(true);
+  }
+  function endDuck() {
+    releaseDuckRun(run.current);
+    setDucking(false);
+  }
+  function duckPointerDown(event: PointerEvent<HTMLButtonElement>) {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    beginDuck();
+  }
+  function duckPointerUp(event: PointerEvent<HTMLButtonElement>) {
+    endDuck();
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+  function duckKeys(event: KeyboardEvent<HTMLButtonElement>, pressed: boolean) {
+    if (!["Space", "Enter", "ArrowDown", "KeyS"].includes(event.code)) return;
+    event.preventDefault();
+    if (pressed && !event.repeat) beginDuck();
+    else if (!pressed) endDuck();
+  }
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target instanceof HTMLElement && event.target.closest("button")) return;
-    if (["Space", "ArrowUp", "KeyP", "Escape"].includes(event.code)) event.preventDefault();
+    if (["Space", "ArrowUp", "ArrowDown", "KeyS", "KeyP", "Escape"].includes(event.code)) event.preventDefault();
     if (event.repeat) return;
     if (event.code === "Space" || event.code === "ArrowUp") {
       if (run.current.phase !== "running") update("running");
       else jump();
     }
+    if (event.code === "ArrowDown" || event.code === "KeyS") beginDuck();
     if ((event.code === "KeyP" || event.code === "Escape") && run.current.phase === "running") update("paused");
     else if (event.code === "KeyP" && run.current.phase === "paused") update("running");
+  }
+  function keyUp(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.code === "ArrowDown" || event.code === "KeyS") endDuck();
   }
   function start() {
     update("running");
@@ -154,13 +212,13 @@ export default function RunnerCanvas() {
 
   if (unsupported) return <div className="runner-loading" role="alert"><h3>Permainan belum tersedia di browser ini.</h3><p>Canvas belum didukung. Coba Chrome, Firefox, atau Safari terbaru untuk bermain.</p></div>;
 
-  return <div ref={region} className="runner-game" role="region" aria-label="Permainan Bhuma Run" data-phase={phase} onKeyDown={keys}>
+  return <div ref={region} className="runner-game" role="region" aria-label="Permainan Bhuma Run" data-phase={phase} data-ducking={ducking} onKeyDown={keys} onKeyUp={keyUp}>
     <div className="runner-scoreboard"><span>BHUMA RUN <span className="runner-version">01</span></span><div><span>BENIH <strong>{stats.seeds.toString().padStart(2, "0")}</strong></span><span>SKOR <strong data-testid="run-score">{stats.score.toString().padStart(4, "0")}</strong></span><span>REKOR <strong data-testid="run-record">{stats.best.toString().padStart(4, "0")}</strong></span></div></div>
     <div className="runner-surface">
-      <canvas ref={canvas} width={960} height={340} tabIndex={0} onPointerDown={() => { canvas.current?.focus({ preventScroll: true }); jump(); }} aria-label="Arena Bhuma Run. Spasi atau panah atas untuk lompat. P untuk jeda. Skor permainan ditampilkan di atas arena.">Browser ini tidak mendukung Canvas. Gunakan browser terbaru untuk bermain.</canvas>
+      <canvas ref={canvas} width={960} height={340} tabIndex={0} onPointerDown={() => { canvas.current?.focus({ preventScroll: true }); jump(); }} aria-label="Arena Bhuma Run. Spasi atau panah atas untuk lompat. Tahan panah bawah atau S untuk menunduk. P untuk jeda. Skor permainan ditampilkan di atas arena.">Browser ini tidak mendukung Canvas. Gunakan browser terbaru untuk bermain.</canvas>
       {phase !== "running" && <div className="runner-overlay"><span className="eyebrow">{phase === "ready" ? "SELINGAN KECIL, SEMANGAT BESAR" : phase === "paused" ? "TARIK NAPAS DULU" : "LANGKAH YANG BAGUS!"}</span><h3>{phase === "ready" ? "Siap melangkah?" : phase === "paused" ? "Kita jeda sebentar." : `${stats.score} poin. Coba lebih jauh?`}</h3><p>{phase === "ready" ? "Lompati batu. Kumpulkan benih. Rawat semangatmu." : phase === "paused" ? "Lanjutkan saat kamu siap." : `${stats.seeds} benih terkumpul dalam permainan ini.`}</p><button className="button button-gold" onClick={start}>{phase === "over" ? <RotateCcw size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}{phase === "ready" ? "Mulai bermain" : phase === "paused" ? "Lanjut bermain" : "Main lagi"}</button></div>}
     </div>
-    <div className="runner-controls"><p><kbd>SPASI</kbd> / <kbd>↑</kbd> lompat <span>·</span> <kbd>P</kbd> jeda <span>·</span> atau tap arena</p><div><button className="game-control" onClick={jump} disabled={phase !== "running"}>Lompat<span aria-hidden="true">↑</span></button><button className="game-control" onClick={() => update("paused")} disabled={phase !== "running"} aria-label="Jeda permainan"><Pause size={18} aria-hidden="true" /></button></div></div>
+    <div className="runner-controls"><p><kbd>SPASI</kbd> / <kbd>↑</kbd> lompat <span>·</span> <kbd>↓</kbd> / <kbd>S</kbd> tahan untuk nunduk <span>·</span> <kbd>P</kbd> jeda</p><div><button className="game-control" onClick={jump} disabled={phase !== "running"}>Lompat<span aria-hidden="true">↑</span></button><button className={ducking ? "game-control game-duck-control is-active" : "game-control game-duck-control"} onPointerDown={duckPointerDown} onPointerUp={duckPointerUp} onPointerCancel={duckPointerUp} onLostPointerCapture={endDuck} onKeyDown={event => duckKeys(event, true)} onKeyUp={event => duckKeys(event, false)} onClick={event => { if (event.detail === 0) { beginDuck(); window.setTimeout(endDuck, 300); } }} disabled={phase !== "running"}>Nunduk</button><button className="game-control" onClick={() => update("paused")} disabled={phase !== "running"} aria-label="Jeda permainan"><Pause size={18} aria-hidden="true" /></button></div></div>
     <span className="sr-only" role="status">{phase === "over" ? `Permainan selesai. Skor ${stats.score}.` : phase === "paused" ? "Permainan dijeda." : phase === "running" ? "Permainan dimulai." : "Permainan siap."}</span>
   </div>;
 }
