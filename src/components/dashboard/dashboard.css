@@ -29,6 +29,8 @@
 .dash-feedback{padding:12px 14px;border-radius:7px;font-size:.875rem;margin:12px 0!important;line-height:1.65}
 .dash-feedback.is-success{background:#e9f1e5;border:1px solid #b6c9af;color:#284927}
 .dash-feedback.is-error{background:#fbece5;border:1px solid #e6b7a9;color:#8f3023}
+.session-warning{position:fixed;z-index:100;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 18px;border:1.5px solid #1f3026;border-radius:9px;background:#d4b16a;color:#1f3026;box-shadow:4px 4px 0 #1f3026}
+.session-warning>div{display:grid;gap:2px;line-height:1.5}.session-warning strong{font-size:.875rem}.session-warning span{font-size:.8125rem}.session-warning time{font-variant-numeric:tabular-nums;font-weight:800}.session-warning button{flex-shrink:0;min-height:44px;border:1.5px solid var(--ink,#1f3026);border-radius:6px;padding:8px 13px;background:var(--paper,#fffdf7);color:var(--ink,#1f3026);font-size:.875rem;font-weight:750}
 .dash-form{display:flex;flex-direction:column;gap:20px}
 .dash-form label,.dash-panel>label,.dash-generated-link label{display:flex;flex-direction:column;gap:7px;font-size:.875rem;font-weight:700;line-height:1.5}
 .dash-form input:not([type=checkbox]):not([type=file]):not([type=hidden]),.dash-form textarea,.dash-form select,.dash-panel>label input,.dash-panel>label select,.dash-generated-link input,.dash-member-fields input:not([type=checkbox]),.dash-photo-row input{width:100%;border:1px solid #cfd6c8;border-radius:7px;background:#fffef9;padding:12px 13px;color:var(--ink,#1f3026);min-height:44px;font-size:1rem;font-weight:400;line-height:1.6}

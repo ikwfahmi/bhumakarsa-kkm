@@ -12,6 +12,8 @@ async function database(includeUpdates = true) {
   const db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
     create table auth.users(id uuid primary key,email text default null); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$;
+    create table auth.sessions(id uuid primary key, user_id uuid, created_at timestamptz default now());
+    create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('session_id',nullif(current_setting('request.jwt.claim.session_id', true),'')) $$;
     create table storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     create table storage.objects(id uuid default gen_random_uuid(), bucket_id text, name text, owner_id text, metadata jsonb);
     alter table storage.objects enable row level security;
@@ -22,9 +24,10 @@ async function database(includeUpdates = true) {
   }
   return db;
 }
-async function as(db: PGlite, id: string, sql: string, params: unknown[] = []) {
+async function as(db: PGlite, id: string, sql: string, params: unknown[] = [], session = id) {
   await db.exec('reset role');
-  await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
+  if (id && session === id) await db.query('insert into auth.sessions(id,user_id) values($1,$1) on conflict do nothing', [id]);
+  await db.query("select set_config('request.jwt.claim.sub',$1,false), set_config('request.jwt.claim.session_id',$2,false)", [id,session]);
   await db.exec(id ? 'set role authenticated' : 'set role anon');
   return db.query(sql, params);
 }
@@ -41,6 +44,36 @@ test('migration creates database authorization boundary', async () => {
   const result = await db.query<{present: boolean}>("select to_regclass('public.content_items') is not null as present");
   assert.equal(result.rows[0].present, true);
   await db.close();
+});
+test('inactivity expires one login and denies private reads, writes and uploads', async () => {
+  const db = await database();
+  try {
+    await db.exec(`insert into auth.users values ('${owner}');
+      insert into public.profiles(id,display_name,role) values ('${owner}','Owner','owner');
+      insert into auth.sessions(id,user_id,created_at) values ('${other}','${owner}',now()-interval '29 minutes');`);
+    const onIdleDevice = (sql: string, params: unknown[] = []) => as(db, owner, sql, params, other);
+    const read = 'select public.member_session() as session';
+    const touch = `select public.member_session('${other}') as session`;
+    const initial = ((await onIdleDevice(read)).rows[0] as { session: { remainingMs: number } }).session;
+    assert.ok(initial.remainingMs > 0 && initial.remainingMs <= 60_000);
+    const staleTab = ((await onIdleDevice('select public.member_session($1) as session', [owner])).rows[0] as { session: { remainingMs: number } }).session;
+    assert.ok(staleTab.remainingMs <= initial.remainingMs);
+    const updated = ((await onIdleDevice(touch)).rows[0] as { session: { remainingMs: number } }).session;
+    assert.equal(updated.remainingMs, 1_800_000);
+    await as(db, owner, "select save_budget(null,'Privat',null,100,'','internal')");
+    await as(db, owner, "select save_budget(null,'Publik',null,100,'','public')");
+    await db.exec('reset role');
+    await db.exec("update auth.sessions set created_at=now()-interval '1 hour' where id <> user_id; update private.session_activity set last_active_at=now()-interval '30 minutes'");
+    assert.deepEqual((await onIdleDevice(touch)).rows, [{session:null}]);
+    assert.deepEqual((await onIdleDevice('select is_active(), is_owner()')).rows, [{is_active:false, is_owner:false}]);
+    assert.deepEqual((await onIdleDevice('select title from budgets')).rows, [{title:'Publik'}]);
+    await assert.rejects(onIdleDevice("select save_budget(null,'Test',null,100,'','internal')"), /pemilik/i);
+    await assert.rejects(onIdleDevice("insert into storage.objects(bucket_id,name) values('media',$1)", [`${owner}/${draft}.webp`]), /row-level security/i);
+    await assert.rejects(onIdleDevice('select * from private.session_activity'), /permission denied/i);
+    assert.equal((await as(db, owner, 'select title from budgets')).rows.length, 2);
+    assert.deepEqual((await as(db, owner, touch, [], '')).rows, [{session:null}]);
+    await assert.rejects(as(db, '', touch), /permission denied/i);
+  } finally { await db.close(); }
 });
 test('account requests are rate limited, private, and owner approved before an invite can be issued', async () => {
   const db = await database();

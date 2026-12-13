@@ -27,10 +27,11 @@ async function activeClient(owner = false) {
   const client = await createServerSupabase();
   const {data:{user},error} = await client.auth.getUser();
   if (error || !user) throw new Error(error?.message || 'Silakan masuk terlebih dahulu.');
-  const profile = await client.from('profiles').select('id,display_name,role,active').eq('id',user.id).eq('active',true).maybeSingle();
-  if (profile.error) throw new Error(profile.error.message);
-  const member = profile.data as Member | null;
-  if (!member || owner && member.role !== 'owner') throw new Error(owner ? 'Izin pemilik diperlukan.' : 'Akun anggota tidak aktif atau belum terdaftar.');
+  const session = await client.rpc('member_session', {p_activity_for:null});
+  if (session.error) throw new Error(session.error.message);
+  const member = session.data?.member as Member | undefined;
+  if (!member) throw new Error('Sesi telah berakhir. Silakan masuk kembali.');
+  if (owner && member.role !== 'owner') throw new Error('Izin pemilik diperlukan.');
   return {client,member,user};
 }
 async function rpc(name: string, values: Record<string, unknown>, owner = false) {
@@ -48,7 +49,7 @@ export async function signInAction(form: FormData): Promise<ActionResult> {
     if (error) throw new Error(error.message);
     const profile = await client.from('profiles').select('id').eq('id',data.user.id).eq('active',true).maybeSingle();
     if (profile.error || !profile.data) {
-      await client.auth.signOut();
+      await client.auth.signOut({scope:'local'});
       throw new Error(profile.error?.message || 'Akun anggota tidak aktif atau belum terdaftar. Hubungi pemilik.');
     }
     return {message:'Berhasil masuk.'};
@@ -80,7 +81,7 @@ export async function submitAccountRequestAction(form: FormData): Promise<Action
 export async function signOutAction(): Promise<ActionResult> {
   try {
     const client = await createServerSupabase();
-    const {error} = await client.auth.signOut();
+    const {error} = await client.auth.signOut({scope:'local'});
     if (error) return {ok:false,message:error.message};
   } catch (error) { return {ok:false,message:message(error)}; }
   revalidatePath('/','layout');
@@ -200,7 +201,7 @@ export async function verifyActivationAction(form: FormData): Promise<ActionResu
     const client = await createServerSupabase();
     const {error} = await client.auth.verifyOtp({type,token_hash});
     if (error) throw new Error(error.message);
-    try { await activeClient(); } catch(error) { await client.auth.signOut(); throw error; }
+    try { await activeClient(); } catch(error) { await client.auth.signOut({scope:'local'}); throw error; }
     return {message:'Tautan terverifikasi. Silakan buat password.'};
   });
 }

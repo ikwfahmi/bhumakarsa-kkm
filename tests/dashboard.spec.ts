@@ -50,3 +50,12 @@ test("password form and dashboard stay honest without backend configuration", as
   await page.goto("/dashboard/konten/baru?jenis=profile");
   await expect(page.getByRole("heading", { name: "Ruang kerja sedang disiapkan." })).toBeVisible();
 });
+
+test("session activity endpoint rejects requests without a valid activity marker", async ({ request }) => {
+  const missing = await request.post("/api/session");
+  expect(missing.status()).toBe(400);
+
+  const unconfigured = await request.post("/api/session", { headers: { "x-session-activity": "check" } });
+  expect(unconfigured.status()).toBe(401);
+  expect(unconfigured.headers()["cache-control"]).toBe("private, no-store");
+});

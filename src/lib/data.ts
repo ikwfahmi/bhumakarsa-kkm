@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { DEFAULT_SETTINGS, type AccountRequest, type Budget, type ContentItem, type ContentKind, type DashboardData, type Member, type Publication, type SiteSettings } from './types';
 import { isSupabaseConfigured } from './supabase/env';
 import { createPublicSupabase, createServerSupabase } from './supabase/server';
@@ -19,14 +20,29 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   const {data,error} = await createPublicSupabase().from('site_settings').select('payload').eq('id',true).single();
   fail(error); if (!data) throw new Error('Pengaturan situs tidak ditemukan.'); return { ...data.payload, tiktok: data.payload.tiktok ?? '' } as SiteSettings;
 }
-export async function getCurrentMember(): Promise<Member | null> {
-  if (!isSupabaseConfigured()) return null;
-  const client = await createServerSupabase();
+type MemberSession = { id: string; remainingMs: number; member: Member };
+
+export async function readMemberSession(client: Awaited<ReturnType<typeof createServerSupabase>>, activityFor?: string) {
   const {data:{user},error:authError} = await client.auth.getUser();
-  if (authError && authError.name !== 'AuthSessionMissingError') throw new Error(`Supabase Auth: ${authError.message}`);
+  if (authError) {
+    if (authError.name === 'AuthSessionMissingError' || authError.code === 'session_not_found' || authError.code === 'session_expired') return null;
+    throw new Error(`Supabase Auth: ${authError.message}`);
+  }
   if (!user) return null;
-  const {data,error} = await client.from('profiles').select('id,display_name,role,active').eq('id',user.id).eq('active',true).maybeSingle();
-  fail(error); return data as Member | null;
+  const {data,error} = await client.rpc('member_session', { p_activity_for: activityFor ?? null });
+  fail(error);
+  return data ? data as MemberSession : 'expired' as const;
+}
+
+// Share one check across the layout and page in a single render only.
+export const getMemberSession = cache(async () => {
+  if (!isSupabaseConfigured()) return null;
+  return readMemberSession(await createServerSupabase());
+});
+
+export async function getCurrentMember(): Promise<Member | null> {
+  const session = await getMemberSession();
+  return session && session !== 'expired' ? session.member : null;
 }
 export async function getDashboardData(): Promise<DashboardData | null> {
   const member = await getCurrentMember();

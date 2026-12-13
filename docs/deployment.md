@@ -44,6 +44,12 @@ Untuk membatalkan perubahan kontak/lokasi, pemilik dapat mengedit kolom terkait 
 
 Fitur ini memerlukan `SUPABASE_SECRET_KEY` di runtime server untuk menyimpan permintaan melalui RPC terbatas dan membuat tautan aktivasi. Jangan memasukkan secret key ke browser atau membuka pendaftaran Auth langsung. Terapkan `202612110001_account_requests.sql` sebelum deployment versi ini.
 
+### Logout otomatis saat sesi tidak aktif
+
+Migrasi `202612130001_idle_sessions.sql` membatasi sesi anggota dan pemilik setelah 30 menit tanpa aktivitas. Aktivitas akun pada perangkat lain tidak memperpanjang sesi ini. Situs menampilkan peringatan dengan hitung mundur dua menit, menyediakan tombol untuk tetap masuk, dan menyinkronkan aktivitas antartab. Buka situs kembali setelah waktu habis akan meminta pengguna masuk lagi. Batas juga ditegakkan di kebijakan database agar refresh token, request latar belakang, draf, dan berkas privat tidak melewati batas waktu. Pengguna yang sedang aktif tetap memperpanjang batas setiap 20 detik paling cepat.
+
+Jalankan migrasi ini sebelum deployment yang menyertakan `/api/session` dan pemeriksaan sisi klien. Migrasi mempertahankan tabel, akun, konten, media, dan pengaturan yang sudah ada. Sesi autentikasi yang sudah lama dapat meminta login ulang satu kali setelah pembaruan.
+
 ## 2. Buat akun pemilik pertama
 
 Setelah migrasi berhasil dan redirect lokal diizinkan, jalankan `npm run owner:create`. Skrip hanya membuat pemilik pertama; skrip berhenti jika pemilik sudah ada. Skrip mencetak tautan aktivasi satu kali dan tidak mengirim email. Buka tautan itu, buat kata sandi, lalu masuk melalui `/masuk`.
