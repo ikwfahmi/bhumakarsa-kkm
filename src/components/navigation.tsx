@@ -72,10 +72,11 @@ export function Navigation({ member, settings }: { member: Member | null; settin
 
   return <>
     <header className="site-header"><div className="reading-progress" aria-hidden="true" /><div className="header-inner">
-      <Link href="/" className="brand"><BrandMarks /><span>BHUMAKARSA<small>KKM 10 · UIN MALANG</small></span></Link>
+      <Link href="/" className="brand" aria-label="BHUMAKARSA, KKM 10 UIN Malang"><BrandMarks /><span className="brand-name">BHUMAKARSA<small>KKM 10 · UIN MALANG</small></span></Link>
       <nav id="main-nav" aria-label="Navigasi utama" className={"main-nav" + (open ? " is-open" : "")}>
         <span className="mobile-theme-control">{themeButton()}</span>
         <span className="mobile-command-control">{commandButton(true)}</span>
+        <Link className="mobile-member-link" href={member ? "/dashboard" : "/masuk"}>{member ? <LayoutDashboard size={18} aria-hidden="true" /> : <LogIn size={18} aria-hidden="true" />}<span>{member ? "Ruang kerja" : "Ruang anggota"}</span></Link>
         <span className="motion-nav-control">{motionControl}</span>
         {links.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}
       </nav>

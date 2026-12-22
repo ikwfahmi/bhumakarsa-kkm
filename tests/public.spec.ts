@@ -15,7 +15,7 @@ test("header brand shows the two institutional marks beside BHUMAKARSA", async (
   await expect(brand.locator(".brand-marks .partner-logo")).toHaveCount(2);
   const lppm = await brand.locator(".partner-lppm").boundingBox();
   const uin = await brand.locator(".partner-uin").boundingBox();
-  const bhumakarsa = await brand.locator(".brand-marks > .logo-crop").boundingBox();
+  const bhumakarsa = await brand.locator(".brand-marks > .header-brand-logo").boundingBox();
   expect(lppm && uin && bhumakarsa).toBeTruthy();
   expect(uin!.x).toBeLessThan(lppm!.x);
   expect(lppm!.x).toBeLessThan(bhumakarsa!.x);
@@ -25,9 +25,12 @@ test("header brand shows the two institutional marks beside BHUMAKARSA", async (
   expect(uin!.height).toBe(bhumakarsa!.height);
   expect(await brand.locator(".partner-logo").first().evaluate(element => getComputedStyle(element).borderRadius)).toBe("0px");
   expect(await brand.locator(".partner-logo").nth(1).evaluate(element => getComputedStyle(element).borderRadius)).toBe("0px");
-  expect(await brand.locator(".partner-uin").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-uin.png");
-  expect(await brand.locator(".partner-lppm").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-lppm.png");
-  expect(await brand.locator(".brand-marks > .logo-crop").evaluate(element => getComputedStyle(element).borderRadius)).toBe("50%");
+  expect(await brand.locator(".partner-uin").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-uin.svg");
+  expect(await brand.locator(".partner-lppm").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-lppm.svg");
+  expect(await brand.locator(".brand-marks > .header-brand-logo").evaluate(element => getComputedStyle(element).borderRadius)).toBe("50%");
+  await expect(brand.locator(".header-brand-logo img")).toHaveAttribute("src", /logo-mark\.png/);
+  expect(await brand.locator(".header-brand-logo img").getAttribute("srcset")).toBeNull();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("all public sections can be visited", async ({ page }) => {
@@ -101,8 +104,9 @@ test("mobile buttons have comfortable 44px touch targets", async ({ page, isMobi
   }
 });
 
-test("saved dark theme reaches sign-in and dashboard surfaces", async ({ page }) => {
+test("saved dark theme reaches sign-in and dashboard surfaces", async ({ page, isMobile }) => {
   await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Buka navigasi" }).click();
   await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
   await expect(page.getByRole("button", { name: "Gunakan tema terang" })).toHaveAttribute("aria-pressed", "true");
 
@@ -116,8 +120,9 @@ test("saved dark theme reaches sign-in and dashboard surfaces", async ({ page })
   await expect.poll(() => page.locator(".dash-big-icon").evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe("rgb(228, 234, 216)");
 });
 
-test("dark sign-in keeps button text readable and the auth logo circular", async ({ page }) => {
+test("dark sign-in keeps button text readable and the auth logo circular", async ({ page, isMobile }) => {
   await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Buka navigasi" }).click();
   await page.getByRole("button", { name: "Gunakan tema gelap" }).click();
   await page.goto("/masuk");
 
@@ -128,11 +133,12 @@ test("dark sign-in keeps button text readable and the auth logo circular", async
     const image = element.querySelector("img");
     const frame = element.getBoundingClientRect();
     const imageRect = image?.getBoundingClientRect();
-    return { frameWidth: frame.width, frameHeight: frame.height, imageWidth: imageRect?.width ?? 0 };
+    return { frameWidth: frame.width, frameHeight: frame.height, imageWidth: imageRect?.width ?? 0, naturalWidth: image?.naturalWidth ?? 0 };
   });
   expect(dimensions.frameWidth).toBeGreaterThan(0);
   expect(dimensions.frameWidth).toBeCloseTo(dimensions.frameHeight, 4);
-  expect(dimensions.imageWidth).toBeGreaterThan(dimensions.frameWidth);
+  expect(dimensions.imageWidth).toBeCloseTo(dimensions.frameWidth, 4);
+  expect(dimensions.naturalWidth).toBe(373);
 });
 
 test("sign-in background stays quiet and story media reserves its frame", async ({ page }) => {
@@ -173,6 +179,7 @@ test("mobile navigation opens with keyboard and closes on selection", async ({ p
 test("mobile member link keeps a visible sign-in icon and a 44px target", async ({ page, isMobile }) => {
   test.skip(!isMobile);
   await page.goto("/");
+  await page.getByRole("button", { name: "Buka navigasi" }).click();
   const login = page.getByRole("banner").getByRole("link", { name: "Ruang anggota" });
   await expect(login).toHaveAttribute("href", "/masuk");
   await expect(login.locator("svg")).toBeVisible();

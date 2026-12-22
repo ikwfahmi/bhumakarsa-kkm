@@ -26,11 +26,12 @@ img { max-width:100%; height:auto; }
 .header-inner { max-width:1440px; margin:auto; min-height:96px; padding:16px 40px; display:flex; align-items:center; gap:24px; justify-content:space-between; }
 .brand { display:inline-flex; align-items:center; gap:10px; font-family:var(--font-heading); font-size:17px; font-weight:800; letter-spacing:.025em; line-height:1.2; flex-shrink:0; }
 .brand small { display:block; font-family:var(--font-body); font-size:.75rem; letter-spacing:.06em; font-weight:600; margin-top:5px; }
-.brand-marks { --brand-mark-size:45px; display:inline-flex; align-items:center; gap:4px; flex-shrink:0; }
+.brand-marks { --brand-mark-size:44px; display:inline-flex; align-items:center; gap:5px; flex-shrink:0; }
 .brand-marks .partner-logo { width:var(--brand-mark-size); height:var(--brand-mark-size); box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; border-radius:0; flex-shrink:0; }
-.brand-marks .partner-uin { background-color:var(--ink); -webkit-mask:url("/logo-uin.png") center / contain no-repeat; mask:url("/logo-uin.png") center / contain no-repeat; }
-.brand-marks .partner-lppm { width:calc(var(--brand-mark-size) * 2.55); background-color:var(--army); -webkit-mask:url("/logo-lppm.png") center / 100% auto no-repeat; mask:url("/logo-lppm.png") center / 100% auto no-repeat; }
+.brand-marks .partner-uin { background-color:var(--ink); -webkit-mask:url("/logo-uin.svg") center / contain no-repeat; mask:url("/logo-uin.svg") center / contain no-repeat; }
+.brand-marks .partner-lppm { width:calc(var(--brand-mark-size) * 2.55); background-color:var(--army); -webkit-mask:url("/logo-lppm.svg") center / 100% auto no-repeat; mask:url("/logo-lppm.svg") center / 100% auto no-repeat; }
 .brand-marks > .logo-crop { --size:var(--brand-mark-size); }
+.brand-marks > .header-brand-logo img { top:0; left:0; width:100%; height:100%; object-fit:cover; }
 .logo-crop { --size:45px; width:var(--size); height:var(--size); display:inline-block; overflow:hidden; position:relative; border-radius:50%; flex-shrink:0; background:#fff; }
 .logo-crop img { position:absolute; width:calc(var(--size) * 2.54); height:auto; max-width:none; left:calc(var(--size) * -.722); top:calc(var(--size) * -.473); }
 .main-nav { display:flex; align-items:center; gap:20px; font-size:.875rem; font-weight:600; }
@@ -182,6 +183,15 @@ img { max-width:100%; height:auto; }
 .roster-list p { font-size:.875rem; color:var(--muted); line-height:1.7; margin-top:7px; }
 @media(max-width:700px) { .roster-list { grid-template-columns:1fr; }.roster-list li { padding-block:19px; } }
 @media(min-width:1500px) { .hero { gap:95px; } }
+@media(max-width:1431px) { .header-inner { padding-inline:25px; gap:16px; } }
+@media(max-width:1400px) {
+  .main-nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--cream); padding:20px 30px; border-bottom:1px solid var(--ink); flex-wrap:wrap; gap:5px 23px; box-shadow:0 8px 15px #00000009; }
+  .main-nav.is-open { display:flex; }
+  .main-nav .motion-nav-control { display:block; }
+  .header-actions > .motion-toggle { display:none; }
+  .main-nav a { min-height:44px; display:flex; align-items:center; }
+  .menu-toggle { display:inline-flex; }
+}
 @media(max-width:1180px) {
   .header-inner { padding-inline:25px; gap:16px; }
   .main-nav { display:none; position:absolute; top:100%; left:0; right:0; background:var(--cream); padding:20px 30px; border-bottom:1px solid var(--ink); flex-wrap:wrap; gap:5px 23px; box-shadow:0 8px 15px #00000009; }
@@ -229,8 +239,14 @@ img { max-width:100%; height:auto; }
   .header-inner { padding:13px 20px; min-height:76px; }
   .site-header .brand { font-size:14px; gap:8px; }
   .site-header .brand small { font-size:10px; }
-  .site-header .brand-marks { --brand-mark-size:36px; }
-  .site-header .logo-crop { --size:36px; }
+  .site-header .brand-marks { --brand-mark-size:clamp(30px,8.5vw,34px); gap:4px; }
+  .site-header .logo-crop { --size:var(--brand-mark-size); }
+  .site-header .brand { gap:6px; }
+  .site-header .header-inner { padding-inline:10px; gap:8px; }
+  .site-header .header-actions > .theme-toggle,
+  .site-header .header-actions > .login-link { display:none; }
+  .site-header .mobile-theme-control { display:block; }
+  .site-header .mobile-member-link { display:inline-flex; }
   .header-actions { gap:8px; }
   .header-actions .login-link { font-size:0; box-shadow:none; border-color:var(--line); padding:0; width:44px; height:44px; justify-content:center; }
   .login-link svg { width:19px; height:19px; }
@@ -314,10 +330,11 @@ img { max-width:100%; height:auto; }
 @media(max-width:360px) {
   .header-inner { padding-inline:12px; gap:8px; }
   .header-inner .brand { font-size:13px; gap:6px; }
-  .site-header .brand-marks { --brand-mark-size:30px; gap:2px; }
-  .site-header .brand small { display:none; }
-  .header-actions { gap:4px; }
+  .site-header .brand-marks { --brand-mark-size:28px; gap:2px; }
+  .site-header .brand-name { display:none; }
+  .header-actions { gap:8px; }
 }
+@media (min-width:361px) and (max-width:410px) { .site-header .brand small { display:none; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; } }
 
 html.lenis, html.lenis body { height: auto; }
@@ -375,6 +392,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
 @keyframes confetti-burst { from { opacity: 0; transform: translate3d(0,0,0) rotate(0) scale(.4); } 12% { opacity: 1; } to { opacity: 0; transform: translate3d(var(--confetti-x), 210px, 0) rotate(540deg) scale(1); } }
 
 .command-launch { width: auto; min-width: 76px; gap: 5px; padding-inline: 7px; }
+.mobile-member-link { display: none; }
 .mobile-theme-control { display: none; }
 .command-launch kbd { border: 0; color: var(--muted); font: 700 9px var(--font-body); }
 .command-launch-mobile, .mobile-command-control { display: none; }
@@ -384,6 +402,7 @@ html.lenis.lenis-stopped { overflow: hidden; }
 @media (max-width: 1180px) {
   .command-launch-desktop { display: none; }
   .mobile-command-control { display: block; }
+  .mobile-member-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 0; font-size: 13px; font-weight: 650; }
   .command-launch-mobile { display: inline-flex; width: auto; min-width: 112px; gap: 8px; padding-inline: 11px; font-size: 13px; font-weight: 650; }
 }
 @media (max-width: 700px) {
