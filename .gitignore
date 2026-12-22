@@ -11,3 +11,18 @@ test-results/
 Penetapan-Baru-KKM-Reguler-2027-Periode-1-2.pdf
 qr/
 Bhumakarsa_20261125_143541_0000.pdf
+PROPOSAL KEGIATAN KKM-10 REGULER.pdf
+
+# Local credentials and private keys
+*.env
+*.env.*
+.npmrc
+.pypirc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets/
