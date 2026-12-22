@@ -265,22 +265,22 @@
 
 .falling-badges { position: relative; margin-block: 28px 22px; padding: 18px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); box-shadow: 3px 3px 0 var(--line); }
 .falling-badges::before { position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--army) 0 68%, var(--gold) 68%); content: ""; }
-.falling-badges-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.falling-badges-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
 .falling-badges-copy { min-width: 0; }
 .falling-badges-heading .eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; }
 .falling-badges-copy h3 { margin-top: 8px; color: var(--ink); font-size: clamp(18px, 2.1vw, 23px); font-weight: 600; letter-spacing: -.045em; line-height: 1.16; }
 .falling-badges-copy h3 em { color: var(--army); font-family: var(--font-heading); font-weight: 500; }
 .falling-badges-copy > p { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.badge-shuffle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 38px; border: 1px solid var(--ink); border-radius: 5px; background: var(--paper); color: var(--ink); padding: 7px 11px; box-shadow: 2px 2px 0 var(--ink); font-size: 11px; font-weight: 700; transition: background-color .18s, transform .18s; }
+.badge-shuffle { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 44px; border: 1px solid var(--ink); border-radius: 5px; background: var(--paper); color: var(--ink); padding: 7px 11px; box-shadow: 2px 2px 0 var(--ink); font-size: 11px; font-weight: 700; transition: background-color .18s, transform .18s; }
 .badge-shuffle:hover { background: var(--gold); transform: translate(-1px, -1px); }
 .badge-shuffle:active { transform: translate(1px, 1px); box-shadow: none; }
 .falling-badges-board { padding: 10px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); box-shadow: 2px 2px 0 var(--ink); }
 .falling-badges-board-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 8px; font-weight: 750; letter-spacing: .11em; line-height: 1; }
 .falling-badges-board-meta i { padding-inline: 4px; color: var(--gold); font-style: normal; }
-.falling-badges-stage { position: relative; height: 182px; margin-top: 9px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background-color: var(--cream); background-image: linear-gradient(to right, color-mix(in srgb, var(--line) 36%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--line) 36%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
+.falling-badges-stage { --badge-stage-height: 182px; position: relative; height: var(--badge-stage-height); margin-top: 9px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background-color: var(--cream); background-image: linear-gradient(to right, color-mix(in srgb, var(--line) 36%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--line) 36%, transparent) 1px, transparent 1px); background-size: 24px 24px; }
 .falling-badges-stage::before { position: absolute; inset: 50% auto auto 50%; z-index: 0; color: var(--army); content: "BHUMAKARSA"; font-family: var(--font-heading); font-size: clamp(32px, 7vw, 65px); font-weight: 700; letter-spacing: -.08em; opacity: .055; pointer-events: none; transform: translate(-50%, -50%) rotate(-7deg); white-space: nowrap; }
-.falling-badges[data-physics="static"] .falling-badges-stage { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 16px; }
-.falling-badge { position: relative; z-index: 1; min-height: 44px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--cream); color: var(--ink); padding: 8px 14px; box-shadow: 2px 2px 0 var(--ink); font-size: 12px; font-weight: 700; transition: box-shadow .18s, background-color .18s; }
+.falling-badges[data-physics="static"] .falling-badges-stage { height: auto; min-height: var(--badge-stage-height); display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 16px; }
+.falling-badge { position: relative; z-index: 1; flex: none; width: max-content; white-space: nowrap; min-height: 44px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--cream); color: var(--ink); padding: 8px 14px; box-shadow: 2px 2px 0 var(--ink); font-size: 12px; font-weight: 700; transition: box-shadow .18s, background-color .18s; }
 .falling-badge:disabled { cursor: default; opacity: 1; }
 .falling-badges[data-physics="ready"] .falling-badge { position: absolute; top: 0; left: 0; z-index: 1; will-change: transform; touch-action: manipulation; }
 .falling-badges .badge-tone-1 { background: var(--gold); }
@@ -338,7 +338,7 @@
   .content-modal-backdrop { padding: 10px; }
   .content-modal { max-height: calc(100dvh - 20px); }
   .falling-badges { padding: 14px; }
-  .falling-badges-stage { height: 170px; }
+  .falling-badges-stage { --badge-stage-height: 232px; }
   .falling-badges-heading .eyebrow { font-size: 8px; }
   .falling-badges-board-meta { font-size: 7px; }
 }
