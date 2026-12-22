@@ -9,6 +9,27 @@ test("brand and empty content remain useful without fabricated achievements", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("header brand shows the two institutional marks beside BHUMAKARSA", async ({ page }) => {
+  await page.goto("/");
+  const brand = page.getByRole("banner").getByRole("link", { name: /BHUMAKARSA/ });
+  await expect(brand.locator(".brand-marks .partner-logo")).toHaveCount(2);
+  const lppm = await brand.locator(".partner-lppm").boundingBox();
+  const uin = await brand.locator(".partner-uin").boundingBox();
+  const bhumakarsa = await brand.locator(".brand-marks > .logo-crop").boundingBox();
+  expect(lppm && uin && bhumakarsa).toBeTruthy();
+  expect(uin!.x).toBeLessThan(lppm!.x);
+  expect(lppm!.x).toBeLessThan(bhumakarsa!.x);
+  expect(lppm!.width).toBeGreaterThan(bhumakarsa!.width * 2);
+  expect(lppm!.height).toBe(bhumakarsa!.height);
+  expect(uin!.width).toBe(bhumakarsa!.width);
+  expect(uin!.height).toBe(bhumakarsa!.height);
+  expect(await brand.locator(".partner-logo").first().evaluate(element => getComputedStyle(element).borderRadius)).toBe("0px");
+  expect(await brand.locator(".partner-logo").nth(1).evaluate(element => getComputedStyle(element).borderRadius)).toBe("0px");
+  expect(await brand.locator(".partner-uin").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-uin.png");
+  expect(await brand.locator(".partner-lppm").evaluate(element => getComputedStyle(element).maskImage)).toContain("logo-lppm.png");
+  expect(await brand.locator(".brand-marks > .logo-crop").evaluate(element => getComputedStyle(element).borderRadius)).toBe("50%");
+});
+
 test("all public sections can be visited", async ({ page }) => {
   for (const [path, title] of [["/tentang", "Tentang BHUMAKARSA."], ["/program", "Program untuk masyarakat."], ["/konsep", "Kalender dan anggaran."], ["/galeri", "Dokumentasi pengabdian."], ["/blog", "Cerita dari lapangan."], ["/dokumen", "Dokumen kegiatan."], ["/kontak", "Hubungi BHUMAKARSA."]]) {
     await page.goto(path);

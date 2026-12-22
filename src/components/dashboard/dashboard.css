@@ -8,7 +8,7 @@
 .auth-shell p,.dash-shell p{margin:0 0 18px}
 .auth-shell :focus-visible,.dash-shell :focus-visible{outline:3px solid var(--gold,#d4b16a);outline-offset:4px}
 .dash-brand{display:inline-flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.055em;font-size:18px;flex-shrink:0}
-.dash-brand .logo-crop{--size:48px}
+.dash-brand .brand-marks{--brand-mark-size:48px}
 .dash-brand small{display:block;letter-spacing:.06em;font-size:.75rem;font-weight:600;margin-top:1px}
 .dash-eyebrow{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;line-height:1.7;font-weight:800;margin-bottom:12px;color:var(--dash-muted)}
 .dash-muted{color:var(--dash-muted);font-size:.875rem;line-height:1.7}
@@ -242,7 +242,7 @@
   .dash-topbar{min-height:78px}
   .dash-top-actions{gap:16px}
   .dash-brand{font-size:15px}
-  .dash-brand .logo-crop{--size:39px}
+  .dash-brand .brand-marks{--brand-mark-size:39px}
   .dash-identity{padding-left:16px}
   .dash-welcome{padding:28px 32px}
   .dash-stats strong.dash-money{font-size:18px}
@@ -272,7 +272,7 @@
   .auth-icon{width:43px;height:43px;margin-bottom:20px}
   .dash-topbar{padding:15px 18px;gap:10px;min-height:75px}
   .dash-brand{font-size:14px;gap:8px}
-  .dash-brand .logo-crop{--size:34px}
+  .dash-brand .brand-marks{--brand-mark-size:34px}
   .dash-top-actions{gap:11px}
   .dash-top-actions>.dash-text-link{font-size:0;gap:0}
   .dash-top-actions>.dash-text-link svg{width:18px;height:18px}

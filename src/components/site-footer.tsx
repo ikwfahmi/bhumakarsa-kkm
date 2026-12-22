@@ -1,7 +1,7 @@
 import { SiteLink as Link } from "./site-link";
 import { Sprout } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
-import { Logo } from "./logo";
+import { BrandMarks } from "./logo";
 import { ContactIcon } from "./contact-icon";
 import "./site-footer.css";
 
@@ -22,7 +22,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
   return <footer className="site-footer">
     <div className={`container footer-top${contacts.length ? " footer-with-contacts" : ""}`}>
       <div className="footer-about">
-        <Link className="brand" href="/"><Logo /><span>BHUMAKARSA<small>KKM 10 · UIN MALANG</small></span></Link>
+        <Link className="brand" href="/"><BrandMarks /><span>BHUMAKARSA<small>KKM 10 · UIN MALANG</small></span></Link>
         <p>{settings.tagline}</p>
         <div className="footer-statement"><Sprout size={25} strokeWidth={1.5} aria-hidden="true" /><span>Pengabdian yang berangkat dari kepedulian pada bumi dan masyarakat.</span></div>
       </div>

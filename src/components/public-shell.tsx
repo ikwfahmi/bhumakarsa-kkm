@@ -7,7 +7,7 @@ export function PublicShell({ children, settings, member }: { children: React.Re
   return <PublicExperience>
     {member && <SessionGuard member={member} />}
     <a className="skip-link" href="#main">Langsung ke isi</a>
-    <Navigation member={member} />
+    <Navigation member={member} settings={settings} />
     <main id="main" tabIndex={-1}>{children}</main>
     <SiteFooter settings={settings} />
   </PublicExperience>;

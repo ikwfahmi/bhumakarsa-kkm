@@ -46,10 +46,14 @@ test("moving words can be paused and reduced motion stops the ticker", async ({ 
   await page.goto("/");
   const pause = page.getByRole("button", { name: "Jeda teks berjalan" });
   await pause.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(120);
   await pause.click();
-  await expect(page.locator(".word-ribbon-track")).toHaveCSS("animation-play-state", "paused");
+  await page.waitForTimeout(120);
+  const pausedAt = await page.locator(".word-ribbon-track").evaluate(element => getComputedStyle(element).transform);
+  await page.waitForTimeout(180);
+  await expect(page.locator(".word-ribbon-track")).toHaveCSS("transform", pausedAt);
   await page.getByRole("button", { name: "Lanjutkan teks berjalan" }).click();
-  await expect(page.locator(".word-ribbon-track")).toHaveCSS("animation-play-state", "running");
+  await expect.poll(() => page.locator(".word-ribbon-track").evaluate(element => getComputedStyle(element).transform)).not.toBe(pausedAt);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".word-ribbon-track")).toHaveCSS("animation-name", "none");
 });

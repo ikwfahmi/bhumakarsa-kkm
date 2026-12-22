@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { useMotionPreference } from "./use-motion-preference";
 import { useMotionSetting } from "./use-motion-setting";
+import { useSmoothScroll } from "./smooth-scroll-provider";
 import "./public-experience.css";
 
 export function PublicExperience({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export function PublicExperience({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const reduced = useMotionPreference();
   const { setting } = useMotionSetting();
+  const scrollTo = useSmoothScroll();
   const motion = !reduced && setting === "on";
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export function PublicExperience({ children }: { children: React.ReactNode }) {
 
   function backToTop() {
     document.getElementById("main")?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: motion ? "smooth" : "instant" });
+    scrollTo(0, motion ? 0.7 : 0);
   }
 
   return <div ref={root} className="public-experience" data-motion={motion ? "on" : "off"}>

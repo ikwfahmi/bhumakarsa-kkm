@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
+import { GlobalMotionProvider } from "@/components/global-motion-provider";
+import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import "./globals.css";
 
 const headingFont = localFont({
@@ -23,5 +25,5 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true }
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id" className={`${headingFont.variable} ${bodyFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><body><Script id="bhumakarsa-theme" strategy="beforeInteractive">{`try{if(localStorage.getItem("bhumakarsa-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`}</Script>{children}</body></html>;
+  return <html lang="id" className={`${headingFont.variable} ${bodyFont.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><body><Script id="bhumakarsa-theme" strategy="beforeInteractive">{`try{if(localStorage.getItem("bhumakarsa-theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`}</Script><GlobalMotionProvider><SmoothScrollProvider>{children}</SmoothScrollProvider></GlobalMotionProvider></body></html>;
 }

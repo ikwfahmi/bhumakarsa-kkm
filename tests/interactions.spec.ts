@@ -19,38 +19,21 @@ test("laptop hero keeps the logo poster and actions on the first screen", async 
   }
 });
 
-test("hero responds to a mouse and becomes still with reduced motion", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Touch scrolling must not be captured by the decorative pointer effect.");
+test("hero follows scroll and the explorer works with keyboard selection", async ({ page }) => {
   await page.goto("/");
-  const note = page.locator(".hero-note");
   const visual = page.locator(".hero-visual");
-  const bounds = await visual.boundingBox();
-  expect(bounds).not.toBeNull();
-  const rest = await note.evaluate(element => getComputedStyle(element).transform);
-  await page.mouse.move(bounds!.x + bounds!.width * .85, bounds!.y + bounds!.height * .2);
-  await expect.poll(() => note.evaluate(element => getComputedStyle(element).transform)).not.toBe(rest);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".public-experience")).toHaveAttribute("data-motion", "off");
-  const still = await note.evaluate(element => getComputedStyle(element).transform);
-  await page.mouse.move(bounds!.x + bounds!.width * .15, bounds!.y + bounds!.height * .8);
-  await expect(note).toHaveCSS("transform", still);
-});
-
-test("the title follows a mouse and the motion control returns it to rest", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Pointer decoration must not capture touch scrolling.");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
   await expect(page.locator(".public-experience")).toHaveAttribute("data-motion", "on");
-  const title = page.locator(".kinetic-title");
-  const earth = page.locator(".kinetic-earth");
-  const box = await title.boundingBox();
-  const rest = await earth.evaluate(element => getComputedStyle(element).transform);
-  await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height * .2);
-  await expect.poll(() => earth.evaluate(element => getComputedStyle(element).transform)).not.toBe(rest);
-
-  await page.getByRole("banner").getByRole("button", { name: "Jeda animasi" }).click();
-  await page.mouse.move(box!.x + box!.width * .2, box!.y + box!.height * .8);
-  await expect(earth).toHaveCSS("transform", "none");
+  const resting = await visual.evaluate(element => getComputedStyle(element).transform);
+  await page.evaluate(() => window.scrollTo({ top: 360, behavior: "instant" }));
+  await expect.poll(() => visual.evaluate(element => getComputedStyle(element).transform)).not.toBe(resting);
+  const trigger = page.getByRole("button", { name: "Buka mode jelajah" });
+  await trigger.click();
+  const bumi = page.getByRole("button", { name: "Bumi", exact: true });
+  await bumi.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("button", { name: "Gerak", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });
 
 test("story scrolling respects the device and the global motion control", async ({ page, isMobile }) => {

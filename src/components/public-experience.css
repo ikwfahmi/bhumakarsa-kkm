@@ -57,17 +57,6 @@
 .hero-scroll-link svg { transition: transform .2s; }
 .hero-scroll-link:hover svg { transform: translateY(3px); }
 
-.public-experience[data-motion="on"] .hero-note {
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotate(-4deg);
-  transition: transform .25s ease-out;
-}
-.public-experience[data-motion="on"] .hero-sticker,
-.public-experience[data-motion="on"] .spark {
-  translate: var(--drift-x, 0px) var(--drift-y, 0px);
-  transition: translate .4s ease-out;
-}
-.public-experience[data-motion="on"] .sticker-bottom { translate: calc(var(--drift-x, 0px) * -.7) calc(var(--drift-y, 0px) * -.7); }
-.public-experience[data-motion="on"] .hero-visual { animation: hero-arrive .85s both; }
 .public-experience[data-motion="on"] .hero-negeri svg {
   transform-origin: left center;
   animation: underline-grow 1s .25s both;
@@ -95,10 +84,6 @@ html:has(.public-experience[data-motion="off"]) { scroll-behavior: auto; }
 .public-experience[data-motion="off"] *::before,
 .public-experience[data-motion="off"] *::after { animation: none !important; transition: none !important; }
 
-@keyframes hero-arrive {
-  from { opacity: 0; transform: translateY(16px) rotate(2deg); }
-  to { opacity: 1; transform: none; }
-}
 @keyframes underline-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 700px) {
@@ -108,5 +93,4 @@ html:has(.public-experience[data-motion="off"]) { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   .public-experience [data-reveal="pending"] { opacity: 1; transform: none; }
   .public-experience .hero-note { transform: rotate(-4deg) !important; }
-  .public-experience .hero-sticker, .public-experience .spark { translate: none !important; }
 }

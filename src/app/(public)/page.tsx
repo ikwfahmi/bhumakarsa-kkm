@@ -7,6 +7,8 @@ import { KineticTitle } from "@/components/interactive/kinetic-title";
 import { WordRibbon } from "@/components/interactive/word-ribbon";
 import { GrowthStory } from "@/components/interactive/growth-story";
 import { Playground } from "@/components/interactive/playground";
+import { HorizontalGallery } from "@/components/interactive/horizontal-gallery";
+import { FallingBadges } from "@/components/interactive/falling-badges";
 import "@/components/interactive/interactive.css";
 
 function contactLink(settings: Awaited<ReturnType<typeof getSiteSettings>>) {
@@ -22,6 +24,7 @@ export default async function Home() {
   const [settings, contents] = await Promise.all([getSiteSettings(), getPublicContent()]);
   const programs = contents.filter(item => item.kind === "program");
   const articles = contents.filter(item => item.kind === "article");
+  const gallery = contents.filter(item => item.kind === "gallery");
   const contact = contactLink(settings);
 
   return <>
@@ -48,22 +51,25 @@ export default async function Home() {
         <h2>Pengabdian bermula<br />dari kepedulian.</h2>
         <p>{settings.about}</p>
         <div className="value-tags"><span><Earth size={17} />Lingkungan</span><span><HeartHandshake size={17} />Masyarakat setempat</span></div>
+        <FallingBadges />
         <Link className="text-link" href="/tentang">Baca tentang kelompok</Link>
       </div>
     </section>
 
     <GrowthStory />
 
-    <section className="section program-section"><div className="container">
+    <section id="program" className="section program-section"><div className="container">
       <SectionHeading eyebrow="PROGRAM KERJA" title="Rencana yang dikerjakan bersama." href="/program" linkLabel="Semua program" />
       {programs.length ? <div className="content-grid">{programs.slice(0, 3).map((item, index) => <ContentCard key={item.id} item={item} index={index} />)}</div> : <EmptyState title="Program kerja belum dipublikasikan." description="Rencana akan muncul di sini setelah disepakati dan disetujui pemilik kelompok." />}
       <div className="calendar-callout"><span className="callout-icon" aria-hidden="true"><BookOpen size={27} /></span><div><h3>Jadwal kegiatan</h3><p>Lihat tanggal dan lokasi kegiatan yang telah disetujui.</p></div><Link className="button button-secondary" href="/konsep">Buka kalender</Link></div>
     </div></section>
 
-    <section className="section container"><SectionHeading eyebrow="CATATAN KEGIATAN" title="Cerita dari lapangan." href="/blog" linkLabel="Semua cerita" />{articles.length ? <div className="content-grid">{articles.slice(0, 3).map((item, index) => <ContentCard item={item} key={item.id} index={index} />)}</div> : <EmptyState compact title="Belum ada catatan kegiatan." description="Artikel tampil di sini setelah ditulis dan dipublikasikan." />}</section>
+    {gallery.length > 1 && <HorizontalGallery items={gallery} />}
+
+    <section id="catatan-kegiatan" className="section container"><SectionHeading eyebrow="CATATAN KEGIATAN" title="Cerita dari lapangan." href="/blog" linkLabel="Semua cerita" />{articles.length ? <div className="content-grid">{articles.slice(0, 3).map((item, index) => <ContentCard item={item} key={item.id} index={index} />)}</div> : <EmptyState compact title="Belum ada catatan kegiatan." description="Artikel tampil di sini setelah ditulis dan dipublikasikan." />}</section>
 
     <Playground />
 
-    {contact && <section className="container closing-section"><span className="closing-spark" aria-hidden="true">✳</span><div><span className="eyebrow">KONTAK KELOMPOK</span><h2>Ada yang ingin dibicarakan?</h2><a className="button button-gold" href={contact.href} {...(contact.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{contact.label}</a></div><Sprout className="closing-plant" size={200} strokeWidth={.8} aria-hidden="true" /></section>}
+    {contact && <section id="kontak" className="container closing-section"><span className="closing-spark" aria-hidden="true">✳</span><div><span className="eyebrow">KONTAK KELOMPOK</span><h2>Ada yang ingin dibicarakan?</h2><a className="button button-gold" href={contact.href} {...(contact.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{contact.label}</a></div><Sprout className="closing-plant" size={200} strokeWidth={.8} aria-hidden="true" /></section>}
   </>;
 }
