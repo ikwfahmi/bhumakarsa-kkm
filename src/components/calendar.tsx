@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import { SiteLink as Link } from "./site-link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { calendarDays, displayDate } from "@/lib/presentation";
+import { activityHue, calendarDays, displayDate } from "@/lib/presentation";
 import type { Publication } from "@/lib/types";
 import { EmptyState } from "./content";
 export function ActivityCalendar({ activities, initialMonth }: { activities: Publication[]; initialMonth: string }) {
@@ -10,9 +10,9 @@ export function ActivityCalendar({ activities, initialMonth }: { activities: Pub
   const [year, number] = month.split("-").map(Number);
   const days = calendarDays(year, number - 1);
   const events = activities.filter(x => x.payload.date.startsWith(month)).sort((a, b) => `${a.payload.date}${a.payload.time}`.localeCompare(`${b.payload.date}${b.payload.time}`));
-  const activityStyles = new Map([...activities].sort((first, second) => first.id.localeCompare(second.id)).map((activity, index) => [
+  const activityStyles = new Map(activities.map(activity => [
     activity.id,
-    { "--activity-hue": (index * 137.508) % 360 } as CSSProperties,
+    { "--activity-hue": activityHue(activity.payload.title) } as CSSProperties,
   ]));
   function shift(step: number) {
     const date = new Date(Date.UTC(year, number - 1 + step, 1));
